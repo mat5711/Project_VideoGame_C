@@ -1,43 +1,91 @@
 #include <SDL2/SDL.h>
 #include <stdlib.h>
-#include <stdlib.h>
+#include <SDL2/SDL_image.h>
+#include "fonction_annexe.h"
+
+SDL_Rect name_dst = {450, 100, 600,200 };
+SDL_Rect button_play_dst = {250, 400, 1000,200 };
+SDL_Rect button_quit_dst = {250, 600, 1000,200 };
+
+SDL_Rect button_niveau1_dst= {100, 350, 600,200 };
+SDL_Rect button_niveau2_dst= {800, 350, 600,200 };
+SDL_Rect button_niveau3_dst= {100, 650, 600,200 };
+SDL_Rect button_niveau4_dst= {800, 650, 600,200 };
+SDL_Rect go_back_boutton_dst = {1400, 850, 50,50 };
+
+
 
 int main(int argc, char *argv[])
 {
+    int affiche = 0; //variable permettant de on se trouve a sur quel page 0 = menu|1 = choix du niveau|2=jeu|3=fiche technique 
     SDL_Window *window = NULL; //initalise la fenetre 
     SDL_Renderer *renderer = NULL; // initalise un render pour dessiner dans la fenetre 
+    SDL_Surface *img =NULL; //initialise une surface pour mettre une image
     int status = EXIT_FAILURE;
-    if (SDL_Init(SDL_INIT_VIDEO) != 0) //intialise SDL
+    SDL_Texture *texture = NULL ;
+    
+
+    if (init_SDL() != 0) //intialise SDL
     {
-        fprintf(stderr, "Erreur SDL_Init : %s", SDL_GetError()); //recupère les errreurs 
         goto Quit ;
     }    
 
-    window = SDL_CreateWindow("Jeux PP2I", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                              640, 480, SDL_WINDOW_SHOWN); //créé la fenetre 
-    if(NULL == window)
+    if ( 0 != init_window_renderer( &window, &renderer))
     {
-        fprintf(stderr, "Erreur SDL_CreateWindow : %s", SDL_GetError()); //recupère les errreurs de la fenetre
-        goto Quit ;
-    } 
-    int run =1 ;
-    renderer = SDL_CreateRenderer(window,-1,SDL_RENDERER_ACCELERATED); //créé le render
-    if (renderer == NULL){
-        fprintf(stderr, "Erreur SDL_create_render : %s", SDL_GetError()); //recupère les errreurs du render 
         goto Quit ;
     }
-    status = EXIT_SUCCESS;
-    while ( run == 1 ){
-        SDL_Delay(1000);
+
+    if ( 0 != load_menu(&img, &texture, renderer))
+    {
+        goto Quit ;
     }
 
 
+
+
+    SDL_Event event; 
+    int running = 1 ;
+
+    while (running) {
+        if (SDL_PollEvent(&event)) {
+            switch (event.type){
+                case SDL_QUIT :
+                running = 0 ;
+                break ;
+                case SDL_MOUSEBUTTONDOWN:
+                if ( affiche == 0 && 0 == boutton(event.motion.x,event.motion.y,button_quit_dst.x,button_quit_dst.y,button_quit_dst.x+button_quit_dst.w,button_quit_dst.y+button_quit_dst.h)){
+                    running=0;
+                }
+                if ( affiche == 0 && 0 == boutton(event.motion.x,event.motion.y,button_play_dst.x,button_play_dst.y,button_play_dst.x+button_play_dst.w,button_play_dst.y+button_play_dst.h)){
+                SDL_RenderClear(renderer);
+                if ( 0 != load_choix_niveau(&img, &texture, renderer))
+                {
+                    goto Quit ;
+                }
+                affiche = 1;                
+                }
+                if ( affiche == 1 && 0 == boutton(event.motion.x,event.motion.y,go_back_boutton_dst.x,go_back_boutton_dst.y,go_back_boutton_dst.x+go_back_boutton_dst.w,go_back_boutton_dst.y+go_back_boutton_dst.h)){
+                SDL_RenderClear(renderer);
+                if ( 0 != load_menu(&img, &texture, renderer))
+                {
+                    goto Quit ;
+                }
+                affiche = 0;                
+                }
+                
+                break;
+            }
+        }
+    }
 Quit :
     if (window != NULL){
         SDL_DestroyWindow(window);
     }
     if (renderer != NULL){
         SDL_DestroyRenderer(renderer);
+    }
+    if (texture != NULL){
+        SDL_DestroyTexture(texture);
     }
     SDL_Quit();
     return status;

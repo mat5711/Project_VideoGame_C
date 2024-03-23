@@ -17,3 +17,25 @@ SDL_Renderer* SDL_CreateRenderer(SDL_Window* window,
                                  int         index,
                                  Uint32      flags);
 void SDL_DestroyRenderer(SDL_Renderer* renderer);
+SDL_Texture* SDL_CreateTexture(SDL_Renderer* renderer,
+                               Uint32        format,
+                               int           access,
+                               int           w,
+                               int           h);
+void SDL_DestroyTexture(SDL_Texture* texture);
+int SDL_SetRenderTarget(SDL_Renderer* renderer,
+                        SDL_Texture*  texture);
+SDL_Texture* SDL_GetRenderTarget(SDL_Renderer* renderer);
+int SDL_RenderCopy(SDL_Renderer*   renderer,
+                   SDL_Texture*    texture,
+                   const SDL_Rect* srcrect,
+                   const SDL_Rect* dstrect);
+SDL_Surface* IMG_Load(const char *file);
+int init (void);
+
+
+
+
+   
+   
+                            

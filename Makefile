@@ -1,6 +1,6 @@
 TARGET = execute
 CC=gcc
-LDFLAGS=-lSDL2
+LDFLAGS=-lSDL2 -lSDL2_image
 CFLAGS= -std=gnu11 -Wall -pedantic -O3
 SRCS = main.c fonction_annexe.c
 OBJS = $(SRCS:.c=.o) 
