@@ -30,12 +30,12 @@ int main(int argc, char *argv[])
         goto Quit ;
     }    
 
-    if ( 0 != init_window_renderer( &window, &renderer))
+    if ( 0 != init_window_renderer( &window, &renderer)) //initalise le windows et le renderer 
     {
         goto Quit ;
     }
 
-    if ( 0 != load_menu(&img, &texture, renderer))
+    if ( 0 != load_menu(&img, &texture, renderer)) //affiche le menu a l'ouverture 
     {
         goto Quit ;
     }
@@ -46,13 +46,20 @@ int main(int argc, char *argv[])
     SDL_Event event; 
     int running = 1 ;
 
-    while (running) {
-        if (SDL_PollEvent(&event)) {
-            switch (event.type){
-                case SDL_QUIT :
+    while (running) {  //boucle d'evenement
+        if (SDL_PollEvent(&event)) {  //recupere les evenements
+            switch (event.type){   //gere les case
+                case SDL_QUIT :  //quitter le jeux 
                 running = 0 ;
                 break ;
-                case SDL_MOUSEBUTTONDOWN:
+                case SDL_KEYDOWN:   //appuyer sur n'importe 
+                switch (event.key.keysym.sym) {
+                    case SDLK_ESCAPE:   //appuyer sur echap 
+                        running = 0;
+                        break;
+                }
+                break;
+                case SDL_MOUSEBUTTONDOWN: //deplacement de la souris 
                 if ( affiche == 0 && 0 == boutton(event.motion.x,event.motion.y,button_quit_dst.x,button_quit_dst.y,button_quit_dst.x+button_quit_dst.w,button_quit_dst.y+button_quit_dst.h)){
                     running=0;
                 }
@@ -76,6 +83,16 @@ int main(int argc, char *argv[])
                 break;
             }
         }
+    //if (affiche == 0){
+    //    SDL_RenderClear(renderer);
+    //    if ( 0 != load_menu(&img, &texture, renderer))
+    //    {goto Quit ;}
+    //}
+    //if (affiche == 1){
+    //    SDL_RenderClear(renderer);
+    //    if ( 0 != load_choix_niveau(&img, &texture, renderer))
+    //    {goto Quit ;}
+    //}
     }
 Quit :
     if (window != NULL){

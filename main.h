@@ -31,7 +31,6 @@ int SDL_RenderCopy(SDL_Renderer*   renderer,
                    const SDL_Rect* srcrect,
                    const SDL_Rect* dstrect);
 SDL_Surface* IMG_Load(const char *file);
-int init (void);
 
 
 
