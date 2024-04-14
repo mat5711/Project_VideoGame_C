@@ -22,7 +22,7 @@ int main(int argc, char *argv[])
     SDL_Renderer *renderer = NULL; // initalise un render pour dessiner dans la fenetre 
     SDL_Surface *img =NULL; //initialise une surface pour mettre une image
     int status = EXIT_FAILURE;
-    SDL_Texture *texture = NULL ;
+    SDL_Texture *menu_texture = NULL , *choix_niveau_texture = NULL; //a ne pas modifier créé vos propres textures
     
 
     if (init_SDL() != 0) //intialise SDL
@@ -34,12 +34,12 @@ int main(int argc, char *argv[])
     {
         goto Quit ;
     }
-
-    if ( 0 != load_menu(&img, &texture, renderer)) //affiche le menu a l'ouverture 
+    if ( 0 != load_menu(&img, &menu_texture, renderer) && affiche == 0) //affiche le menu a l'ouverture 
     {
         goto Quit ;
     }
-
+    SDL_RenderPresent(renderer);
+        
 
 
 
@@ -59,40 +59,34 @@ int main(int argc, char *argv[])
                         break;
                 }
                 break;
+                case SDL_MOUSEMOTION :
+                break;
                 case SDL_MOUSEBUTTONDOWN: //deplacement de la souris 
                 if ( affiche == 0 && 0 == boutton(event.motion.x,event.motion.y,button_quit_dst.x,button_quit_dst.y,button_quit_dst.x+button_quit_dst.w,button_quit_dst.y+button_quit_dst.h)){
                     running=0;
                 }
                 if ( affiche == 0 && 0 == boutton(event.motion.x,event.motion.y,button_play_dst.x,button_play_dst.y,button_play_dst.x+button_play_dst.w,button_play_dst.y+button_play_dst.h)){
-                SDL_RenderClear(renderer);
-                if ( 0 != load_choix_niveau(&img, &texture, renderer))
-                {
-                    goto Quit ;
-                }
                 affiche = 1;                
                 }
                 if ( affiche == 1 && 0 == boutton(event.motion.x,event.motion.y,go_back_boutton_dst.x,go_back_boutton_dst.y,go_back_boutton_dst.x+go_back_boutton_dst.w,go_back_boutton_dst.y+go_back_boutton_dst.h)){
-                SDL_RenderClear(renderer);
-                if ( 0 != load_menu(&img, &texture, renderer))
-                {
-                    goto Quit ;
-                }
                 affiche = 0;                
                 }
                 
                 break;
             }
         }
-    //if (affiche == 0){
-    //    SDL_RenderClear(renderer);
-    //    if ( 0 != load_menu(&img, &texture, renderer))
-    //    {goto Quit ;}
-    //}
-    //if (affiche == 1){
-    //    SDL_RenderClear(renderer);
-    //    if ( 0 != load_choix_niveau(&img, &texture, renderer))
-    //    {goto Quit ;}
-    //}
+
+     SDL_RenderClear(renderer);
+     if (affiche == 0){
+         if(0 != load_menu(&img, &menu_texture, renderer)
+         ){SDL_FreeSurface(img);}
+     }
+     if (affiche == 1){
+         if ( 0 != load_choix_niveau(&img, &choix_niveau_texture, renderer))
+         {SDL_FreeSurface(img);}
+     }
+     SDL_RenderPresent(renderer);
+     
     }
 Quit :
     if (window != NULL){
@@ -101,8 +95,11 @@ Quit :
     if (renderer != NULL){
         SDL_DestroyRenderer(renderer);
     }
-    if (texture != NULL){
-        SDL_DestroyTexture(texture);
+    if (choix_niveau_texture != NULL){
+        SDL_DestroyTexture(choix_niveau_texture);
+    }
+    if (menu_texture != NULL){
+        SDL_DestroyTexture(menu_texture);
     }
     SDL_Quit();
     return status;

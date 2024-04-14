@@ -17,10 +17,10 @@ const char *button_quit = "static/PP2I_image.webp";
 extern SDL_Rect button_quit_dst;
 
 extern SDL_Rect button_niveau1_dst;
-const char *button_niveau1 = "static/PP2I_image.webp";
+const char *button_niveau1 = "static/bar1.jpg";
 
 extern SDL_Rect button_niveau2_dst;
-const char *button_niveau2 = "static/PP2I_image.webp";
+const char *button_niveau2 = "static/plage.jpg";
 
 extern SDL_Rect button_niveau3_dst;
 const char *button_niveau3 = "static/PP2I_image.webp";
@@ -62,12 +62,13 @@ int load_image(SDL_Surface **img, SDL_Texture **texture, SDL_Renderer *renderer,
         fprintf(stderr, "Erreur SDL_CreateTextureFromSurface: %s", SDL_GetError()); //recupère les erreurs de la texture
         return -1;
     }
+    SDL_FreeSurface(*img);
     return 0;
 }
 
-void print_image(SDL_Renderer *renderer, SDL_Texture *texture, SDL_Rect *dst){ //affiche les images mais il faut d'abord 
+void print_image(SDL_Renderer *renderer, SDL_Texture *texture, SDL_Rect *dst){ //affiche les images
     SDL_RenderCopy(renderer, texture, NULL, dst); // nom du jeux
-    SDL_RenderPresent(renderer); // Update the screen
+    //SDL_RenderPresent(renderer); // Update the screen
 }
 
 int boutton (int xpos,int ypos,int x1,int y1,int x2,int y2){ // fais un boutton 
@@ -77,7 +78,7 @@ int boutton (int xpos,int ypos,int x1,int y1,int x2,int y2){ // fais un boutton
     return -1;
 }
 
-int load_menu(SDL_Surface **img, SDL_Texture **texture, SDL_Renderer *renderer)
+int load_menu(SDL_Surface **img, SDL_Texture **texture, SDL_Renderer *renderer) 
 {
     if ( 0 != load_image(img, texture, renderer, name_game)) 
     {
@@ -97,6 +98,8 @@ int load_menu(SDL_Surface **img, SDL_Texture **texture, SDL_Renderer *renderer)
     }
     print_image(renderer, *texture, &button_quit_dst);// boutton quitter 
     return 0;
+    SDL_FreeSurface(*img);
+
 }
 
 int load_choix_niveau(SDL_Surface **img, SDL_Texture **texture, SDL_Renderer *renderer){
@@ -137,5 +140,6 @@ int load_choix_niveau(SDL_Surface **img, SDL_Texture **texture, SDL_Renderer *re
     print_image(renderer, *texture, &go_back_boutton_dst);
 
     return 0;
+    SDL_FreeSurface(*img);
 }
 
