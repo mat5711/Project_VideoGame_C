@@ -76,18 +76,22 @@ int main(int argc, char *argv[])
             }
         }
 
-     SDL_RenderClear(renderer);
-     if (affiche == 0){
-         if(0 != load_menu(&img, &menu_texture, renderer)
-         ){SDL_FreeSurface(img);}
-     }
-     if (affiche == 1){
-         if ( 0 != load_choix_niveau(&img, &choix_niveau_texture, renderer))
-         {SDL_FreeSurface(img);}
-     }
-     SDL_RenderPresent(renderer);
-     
+        SDL_RenderClear(renderer);
+
+        if (affiche == 0){
+            if(0 != load_menu(&img, &menu_texture, renderer)){
+                SDL_FreeSurface(img);}
+        }
+
+        if (affiche == 1){
+            if ( 0 != load_choix_niveau(&img, &choix_niveau_texture, renderer))
+            {SDL_FreeSurface(img);}
+        }
+
+        SDL_RenderPresent(renderer);
+        
     }
+    
 Quit :
     if (window != NULL){
         SDL_DestroyWindow(window);
