@@ -1,6 +1,8 @@
 #include <SDL2/SDL.h>
 #include <stdlib.h>
 #include <SDL2/SDL_image.h>
+#include <stdlib.h>
+#include <stdio.h>
 #include "fonction_annexe.h"
 
 SDL_Rect name_dst = {450, 100, 600,200 };
