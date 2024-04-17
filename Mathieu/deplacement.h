@@ -7,7 +7,13 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-int deplacement_en_x(int mvt);
+int deplacement_en_x_avant(int mvt);
+
+int deplacement_en_y_avant(int mvt);
+
+int deplacement_en_x_arriere(int mvt);
+
+int deplacement_en_y_arriere(int mvt);
 
 
 #endif /*deplacement_h*/
