@@ -43,12 +43,6 @@ int main() {
     SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, tmp);
     SDL_FreeSurface(tmp); // on peut direct free la surface après avoir créé la texture, la surface ne sert qu'à créer la texture, une fois qu'on a la texture, on n'a plus besoin de la surface
 
-    SDL_Surface* tmp2 = IMG_Load("static/thomasRetourne.png");
-    SDL_Texture* texture2 = SDL_CreateTextureFromSurface(renderer, tmp2);
-    SDL_FreeSurface(tmp2);
-
-    SDL_Texture* texture_used;
-
     // Position du carré
     int squareX = SCREEN_WIDTH / 2 - SQUARE_SIZE / 2;
     int squareY = SCREEN_HEIGHT / 2 - SQUARE_SIZE / 2;
@@ -56,7 +50,6 @@ int main() {
     // Variables pour la gestion des événements
     bool quit = false;
     SDL_Event e;
-
 
 
     int mouvement_avant = 0; // Image de 0 à 8 pour le sprite
@@ -110,19 +103,17 @@ int main() {
         if (mouvement_avant == 0){
             x = deplacement_en_x_arriere(mouvement_arriere);
             y = deplacement_en_y_arriere(mouvement_arriere);
-            texture_used = texture2;
         }
         else if (mouvement_arriere == 0){
             x = deplacement_en_x_avant(mouvement_avant);
             y = deplacement_en_y_avant(mouvement_avant);
-            texture_used = texture;
         }
 
 
         //Ajoute l'image du perso (qu'on a MIS DANS NOTRE TEXTURE) au renderer
         SDL_Rect src = {x, y, 210/3, 210/3}; // par rapport à notre image, ici on dit qu'il part des coordonnées (0,0) et qu'il prend 210/3 en largeur et 210/3 en hauteur
         SDL_Rect dst = {100, 100, 300, 300}; // ici ça correspoond à ce qu'on veut afficher, on dit qu'il part des coordonnées (100,100) et qu'il prend 300 en largeur et 300 en hauteur
-        SDL_RenderCopy(renderer,texture_used,&src,&dst); // on copie notre texture dans le renderer, en prenant en compte les coordonnées de src et dst
+        SDL_RenderCopy(renderer,texture,&src,&dst); // on copie notre texture dans le renderer, en prenant en compte les coordonnées de src et dst
 
         //le perso est devant le carré rouge, car on a d'abord fait SDL_RenderFillRect, puis SDL_RenderCopy
 
