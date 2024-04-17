@@ -1,6 +1,8 @@
 #include <SDL2/SDL.h>
 #include <stdlib.h>
 #include <SDL2/SDL_image.h>
+#include <stdlib.h>
+#include <stdio.h>
 #include "fonction_annexe.h"
 
 SDL_Rect name_dst = {450, 100, 600,200 };
@@ -17,7 +19,7 @@ SDL_Rect go_back_boutton_dst = {1400, 850, 50,50 };
 
 int main(int argc, char *argv[])
 {
-    int affiche = 1; //variable permettant de on se trouve a sur quel page 0 = menu|1 = choix du niveau|2=jeu|3=fiche technique 
+    int affiche = 0; //variable permettant de on se trouve a sur quel page 0 = menu|1 = choix du niveau|2=jeu|3=fiche technique 
     SDL_Window *window = NULL; //initalise la fenetre 
     SDL_Renderer *renderer = NULL; // initalise un render pour dessiner dans la fenetre 
     //SDL_Surface *img =NULL; //initialise une surface pour mettre une image
@@ -107,6 +109,7 @@ int main(int argc, char *argv[])
     
      
     }
+    
 Quit :
     if (window != NULL){
         SDL_DestroyWindow(window);
