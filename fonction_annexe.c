@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <stdlib.h>
 #include <SDL2/SDL_image.h>
+#include "fonction_annexe.h"
 
 
 const int w = 1500; //taille de la fennetre width
@@ -50,26 +51,6 @@ int init_window_renderer(SDL_Window **window, SDL_Renderer **renderer)
     return 0;
 }
 
-int load_image(SDL_Surface **img, SDL_Texture **texture, SDL_Renderer *renderer, const char *path){ //charge des images
-    *img = IMG_Load(path);
-    if (*img == NULL){
-        fprintf(stderr, "Erreur SDL_LoadBMP: %s", SDL_GetError()); //recupère les errreurs du render 
-        return -1;
-    }
-    
-    *texture = SDL_CreateTextureFromSurface(renderer, *img);  
-    if (*texture == NULL){
-        fprintf(stderr, "Erreur SDL_CreateTextureFromSurface: %s", SDL_GetError()); //recupère les erreurs de la texture
-        return -1;
-    }
-    SDL_FreeSurface(*img);
-    return 0;
-}
-
-void print_image(SDL_Renderer *renderer, SDL_Texture *texture, SDL_Rect *dst){ //affiche les images
-    SDL_RenderCopy(renderer, texture, NULL, dst); // nom du jeux
-    //SDL_RenderPresent(renderer); // Update the screen
-}
 
 int boutton (int xpos,int ypos,int x1,int y1,int x2,int y2){ // fais un boutton 
     if (xpos > x1 && xpos < x2 && ypos > y1 && ypos < y2){
@@ -78,68 +59,33 @@ int boutton (int xpos,int ypos,int x1,int y1,int x2,int y2){ // fais un boutton
     return -1;
 }
 
-int load_menu(SDL_Surface **img, SDL_Texture **texture, SDL_Renderer *renderer) 
-{
-    if ( 0 != load_image(img, texture, renderer, name_game)) 
+SDL_Texture* load_texture(SDL_Renderer *renderer, const char *path){
+    SDL_Surface *img = IMG_Load(path);
+    if (NULL == img)
     {
-        return -1;
+        fprintf(stderr, "Erreur IMG_Load : %s", SDL_GetError());
+        return NULL;
     }
-    print_image(renderer, *texture, &name_dst);//nom du jeux
-
-    if ( 0 != load_image(img, texture, renderer, button_play)) 
+    SDL_Texture *texture = SDL_CreateTextureFromSurface(renderer, img);
+    SDL_FreeSurface(img);
+    if (NULL == texture)
     {
-        return -1;
+        fprintf(stderr, "Erreur SDL_CreateTextureFromSurface : %s", SDL_GetError());
+        return NULL;
     }
-    print_image(renderer, *texture, &button_play_dst);// boutoon play
-
-    if ( 0 != load_image(img, texture, renderer, button_quit))
-    {
-        return -1;
-    }
-    print_image(renderer, *texture, &button_quit_dst);// boutton quitter 
-    return 0;
-    SDL_FreeSurface(*img);
-
+    return texture;
 }
 
-int load_choix_niveau(SDL_Surface **img, SDL_Texture **texture, SDL_Renderer *renderer){
-    if ( 0 != load_image(img, texture, renderer, name_game))
-    {
-        return -1;
-    }
-    print_image(renderer, *texture, &name_dst);
-    
-    if ( 0 != load_image(img, texture, renderer, button_niveau1))
-    {
-        return -1;
-    }
-    print_image(renderer, *texture, &button_niveau1_dst);
 
-    if ( 0 != load_image(img, texture, renderer, button_niveau2))
-    {
-        return -1;
+void Quit_SDL(SDL_Window *window, SDL_Renderer *renderer, SDL_Texture *texture){
+    if (NULL != texture){
+        SDL_DestroyTexture(texture);
     }
-    print_image(renderer, *texture, &button_niveau2_dst);
-
-    if ( 0 != load_image(img, texture, renderer, button_niveau3))
-    {
-        return -1;
+    if (NULL != renderer){
+        SDL_DestroyRenderer(renderer);
     }
-    print_image(renderer, *texture, &button_niveau3_dst);
-
-    if ( 0 != load_image(img, texture, renderer, button_niveau4))
-    {
-        return -1;
+    if (NULL != window){
+        SDL_DestroyWindow(window);
     }
-    print_image(renderer, *texture, &button_niveau4_dst);
-
-    if ( 0 != load_image(img, texture, renderer, go_back_boutton))
-    {
-        return -1;
-    }
-    print_image(renderer, *texture, &go_back_boutton_dst);
-
-    return 0;
-    SDL_FreeSurface(*img);
+    SDL_Quit();
 }
-
