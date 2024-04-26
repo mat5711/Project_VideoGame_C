@@ -64,7 +64,7 @@ int main() {
             if (e.type == SDL_QUIT) {
                 quit = true;
             }
-            else if (e.type == SDL_KEYDOWN) { // Détècte qu'on touche au clavier
+            else if (e.type == SDL_KEYDOWN) {// Détècte qu'on touche au clavier
                 switch (e.key.keysym.sym) {
                     case SDLK_ESCAPE: // Touche Echap
                         quit = true;
