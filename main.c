@@ -16,7 +16,12 @@ SDL_Rect button_niveau4_dst= {800, 650, 600,200 };
 SDL_Rect go_back_boutton_dst = {1400, 850, 50,50 };
 
 const int SQUARE_SIZE = 50;
-extern int w,h;
+extern const int w,h;
+
+SDL_Rect dst_perso = {800/2-135, 600/2-135, 300, 300}; // ici ça correspoond à ce qu'on veut afficher, on dit qu'il part des coordonnées (100,100) et qu'il prend 300 en largeur et 300 en hauteur
+
+
+
 
 
 int main(int argc, char *argv[])
@@ -65,7 +70,7 @@ int main(int argc, char *argv[])
     int mouvement_arriere = 0;
 
     while (running) {  //boucle d'evenement
-        if (SDL_PollEvent(&event)) {  //recupere les evenements
+        while (SDL_PollEvent(&event) != 0) {  //recupere les evenements
             switch (event.type){   //gere les case
                 case SDL_QUIT :  //quitter le jeux 
                 running = 0 ;
@@ -111,6 +116,7 @@ int main(int argc, char *argv[])
                 if (affiche == 1 && 0 == boutton(event.motion.x,event.motion.y,button_niveau2_dst.x,button_niveau2_dst.y,button_niveau2_dst.x+button_niveau2_dst.w,button_niveau2_dst.y+button_niveau2_dst.h)){
                 affiche = 3;                
                 }
+            }
         }
         SDL_RenderClear(renderer);
         if (affiche == 0){
@@ -132,7 +138,7 @@ int main(int argc, char *argv[])
         }
         if (affiche == 3){
         SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
-
+        }
 
 
         // Dessiner le carré
@@ -144,7 +150,7 @@ int main(int argc, char *argv[])
         if (mouvement_avant == 0){
             x = deplacement_en_x_arriere(mouvement_arriere);
             y = deplacement_en_y_arriere(mouvement_arriere);
-            SDL_Delay(30);
+            SDL_Delay(80);
         }
         else if (mouvement_arriere == 0){
             x = deplacement_en_x_avant(mouvement_avant);
@@ -154,7 +160,6 @@ int main(int argc, char *argv[])
 
         //Ajoute l'image du perso (qu'on a MIS DANS NOTRE TEXTURE) au renderer
         SDL_Rect src_perso = {x, y, 210/3, 210/3}; // par rapport à notre image, ici on dit qu'il part des coordonnées (0,0) et qu'il prend 210/3 en largeur et 210/3 en hauteur
-        SDL_Rect dst_perso = {w/2-135, h/2-135, 300, 300}; // ici ça correspoond à ce qu'on veut afficher, on dit qu'il part des coordonnées (100,100) et qu'il prend 300 en largeur et 300 en hauteur
         SDL_RenderCopy(renderer,thomas_texture,&src_perso,&dst_perso); // on copie notre texture dans le renderer, en prenant en compte les coordonnées de src et dst
         
         //le perso est devant le carré rouge, car on a d'abord fait SDL_RenderFillRect, puis SDL_RenderCopy
@@ -163,11 +168,10 @@ int main(int argc, char *argv[])
         // Mettre à jour l'affichage
         SDL_RenderPresent(renderer);
         //SDL_Delay(80); 
-        }
-        SDL_RenderPresent(renderer);
+        
         
     
-        }
+        
     }
     
 Quit :
