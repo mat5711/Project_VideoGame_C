@@ -114,7 +114,7 @@ int main() {
         SDL_Rect src = {x, y, 210/3, 210/3}; // par rapport à notre image, ici on dit qu'il part des coordonnées (0,0) et qu'il prend 210/3 en largeur et 210/3 en hauteur
         SDL_Rect dst = {100, 100, 300, 300}; // ici ça correspoond à ce qu'on veut afficher, on dit qu'il part des coordonnées (100,100) et qu'il prend 300 en largeur et 300 en hauteur
         SDL_RenderCopy(renderer,texture,&src,&dst); // on copie notre texture dans le renderer, en prenant en compte les coordonnées de src et dst
-
+        
         //le perso est devant le carré rouge, car on a d'abord fait SDL_RenderFillRect, puis SDL_RenderCopy
 
 
