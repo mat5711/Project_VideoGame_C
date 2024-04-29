@@ -92,30 +92,33 @@ void Quit_SDL(SDL_Window *window, SDL_Renderer *renderer, SDL_Texture *texture){
 
 
 int deplacement_en_x_avant(int mvt){
-    if (mvt%8 == 1){
+    if (mvt%9 == 1){
         return 0;
     }
-    else if (mvt%8 == 2){
-        return 70;
+    else if (mvt%9 == 2){
+        return 100;
     }
-    else if (mvt%8 == 3){
-        return 140;
+    else if (mvt%9 == 3){
+        return 200;
     }
-    else if (mvt%8 == 4){
-        return 210;
+    else if (mvt%9 == 4){
+        return 300;
     }
-    else if (mvt%8 == 5){
+    else if (mvt%9 == 5){
+        return 400;
+    }
+    else if (mvt%9 == 6){
         return 0;
     }
-    else if (mvt%8 == 6){
-        return 70;
+    else if (mvt%9 == 7){
+        return 100;
     }
-    else if (mvt%8 == 7){
-        return 140;
+    else if (mvt%9 == 8){
+        return 200;
     }
-    else if (mvt%8 == 0){
-        return 210;
-    }
+    else if (mvt%9 == 0){
+        return 300;
+    }    
     else{
         return 0;
     }
@@ -123,29 +126,32 @@ int deplacement_en_x_avant(int mvt){
 
 
 int deplacement_en_y_avant(int mvt){
-    if (mvt%8 == 1){
+    if (mvt%9 == 1){
         return 0;
     }
-    else if (mvt%8 == 2){
+    else if (mvt%9 == 2){
         return 0;
     }
-    else if (mvt%8 == 3){
+    else if (mvt%9 == 3){
         return 0;
     }
-    else if (mvt%8 == 4){
+    else if (mvt%9 == 4){
         return 0;
     }
-    else if (mvt%8 == 5){
-        return 70;
+    else if (mvt%9 == 5){
+        return 0;
     }
-    else if (mvt%8 == 6){
-        return 70;
+    else if (mvt%9 == 6){
+        return 100;
     }
-    else if (mvt%8 == 7){
-        return 70;
+    else if (mvt%9 == 7){
+        return 100;
     }
-    else if (mvt%8 == 0){
-        return 70;
+    else if (mvt%9 == 8){
+        return 100;
+    }
+    else if (mvt%9 == 0){
+        return 100;
     }
     else{
         return 0;
@@ -154,29 +160,32 @@ int deplacement_en_y_avant(int mvt){
 
 
 int deplacement_en_x_arriere(int mvt){
-    if (mvt%8 == 1){
+    if (mvt%9 == 1){
+        return 400;
+    }
+    else if (mvt%9 == 2){
         return 0;
     }
-    else if (mvt%8 == 2){
-        return 70;
+    else if (mvt%9 == 3){
+        return 100;
     }
-    else if (mvt%8 == 3){
-        return 140;
+    else if (mvt%9 == 4){
+        return 200;
     }
-    else if (mvt%8 == 4){
-        return 210;
+    else if (mvt%9 == 5){
+        return 300;
     }
-    else if (mvt%8 == 5){
+    else if (mvt%9 == 6){
+        return 400;
+    }
+    else if (mvt%9 == 7){
         return 0;
     }
-    else if (mvt%8 == 6){
-        return 70;
+    else if (mvt%9 == 8){
+        return 100;
     }
-    else if (mvt%8 == 7){
-        return 140;
-    }
-    else if (mvt%8 == 0){
-        return 210;
+    else if (mvt%9 == 0){
+        return 200;
     }
     else{
         return 0;
@@ -184,29 +193,32 @@ int deplacement_en_x_arriere(int mvt){
 }
 
 int deplacement_en_y_arriere(int mvt){
-    if (mvt%8 == 1){
-        return 140;
+    if (mvt%9 == 1){
+        return 100;
     }
-    else if (mvt%8 == 2){
-        return 140;
+    else if (mvt%9 == 2){
+        return 200;
     }
-    else if (mvt%8 == 3){
-        return 140;
+    else if (mvt%9 == 3){
+        return 200;
     }
-    else if (mvt%8 == 4){
-        return 140;
+    else if (mvt%9 == 4){
+        return 200;
     }
-    else if (mvt%8 == 5){
-        return 210;
+    else if (mvt%9 == 5){
+        return 200;
     }
-    else if (mvt%8 == 6){
-        return 210;
+    else if (mvt%9 == 6){
+        return 200;
     }
-    else if (mvt%8 == 7){
-        return 210;
+    else if (mvt%9 == 7){
+        return 300;
     }
-    else if (mvt%8 == 0){
-        return 210;
+    else if (mvt%9 == 8){
+        return 300;
+    }
+    else if (mvt%9 == 0){
+        return 300;
     }
     else{
         return 0;

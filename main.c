@@ -17,7 +17,7 @@ SDL_Rect button_niveau3_dst= {100, 650, 600,200 };
 SDL_Rect button_niveau4_dst= {800, 650, 600,200 };
 SDL_Rect go_back_boutton_dst = {1400, 850, 50,50 };
 
-const int SQUARE_SIZE = 100;
+const int SQUARE_SIZE = 50;
 extern const int screen_width,scren_height; //taille de la fenetre
 
 SDL_Rect dst_perso = {1500/2-135, 960/2-135, 200, 200}; // ici ça correspoond à ce qu'on veut afficher, on dit qu'il part des coordonnées (100,100) et qu'il prend 300 en largeur et 300 en hauteur
@@ -26,8 +26,8 @@ SDL_Rect dst_perso = {1500/2-135, 960/2-135, 200, 200}; // ici ça correspoond �
 
 
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char *argv[]){
+
     int affiche = 0; //variable permettant de on se trouve a sur quel page 0 = menu|1 = choix du niveau|2=jeu|3=fiche technique 
     SDL_Window *window = NULL; //initalise la fenetre 
     SDL_Renderer *renderer = NULL; // initalise un render pour dessiner dans la fenetre 
@@ -56,8 +56,8 @@ int main(int argc, char *argv[])
     SDL_Texture* tex_button_niveau4 = load_texture(renderer, "static/PP2I_image.webp");
     SDL_Texture* tex_go_back_boutton = load_texture(renderer, "static/PP2I_image.webp");
 
-    SDL_Surface* tmp = IMG_Load("static/thomas.png");
-    SDL_Texture* thomas_texture = SDL_CreateTextureFromSurface(renderer, tmp);
+    SDL_Surface* tmp = IMG_Load("static/base.png");
+    SDL_Texture* perso_texture = SDL_CreateTextureFromSurface(renderer, tmp);
     SDL_FreeSurface(tmp);
 
     int squareX = (screen_width+500) / 2 - SQUARE_SIZE / 2;
@@ -67,23 +67,21 @@ int main(int argc, char *argv[])
     int running = 1 ;
 
     int mouvement_avant = 0; // Image de 0 à 8 pour le sprite
-    int x; // Position en x du sprite
-    int y; // Position en y du sprite
+    int x = 0; // Position en x du sprite
+    int y = 0; // Position en y du sprite
     int mouvement_arriere = 0;
 
     while (running) {  //boucle d'evenement
         while (SDL_PollEvent(&event) != 0) {  //recupere les evenements
-            switch (event.type){   //gere les case
-                case SDL_QUIT :  //quitter le jeux 
-                running = 0 ;
-                break ;
-                case SDL_KEYDOWN:   //appuyer sur n'importe 
-                switch (event.key.keysym.sym) {
+            if (event.type == SDL_QUIT) {
+                running = 0;
+            }
+            else if (event.type == SDL_KEYDOWN && affiche == 3) {
+                switch (event.key.keysym.sym) { //recupere les evenements du clavier
                     case SDLK_ESCAPE:   //appuyer sur echap 
                         running = 0;
                         break;
-                    if (affiche==3){
-                        case SDLK_UP: // Flèche du haut
+                    case SDLK_UP: // Flèche du haut
                         squareY -= 10;
                         break;
                     case SDLK_DOWN: // Flèche du bas
@@ -92,43 +90,48 @@ int main(int argc, char *argv[])
                     case SDLK_LEFT: //  Flèche de gauche
                         squareX += 10;
                         mouvement_arriere = mouvement_arriere + 1;
-                        mouvement_avant = 0;
+                        mouvement_avant = 0;            
                         break;
                     case SDLK_RIGHT: // Flèche de droite
                         squareX -= 10;
                         mouvement_avant = mouvement_avant + 1;
                         mouvement_arriere = 0;
                         break;
-                    }    
+                }    
+            }
+
+            else if (event.type == SDL_KEYDOWN) {
+                switch (event.key.keysym.sym) { //recupere les evenements du clavier
+                    case SDLK_ESCAPE:   //appuyer sur echap 
+                        running = 0;
+                        break;
                 }
-                break;
-                case SDL_MOUSEBUTTONDOWN: //deplacement de la souris 
-                if ( affiche == 0 && 0 == boutton(event.motion.x,event.motion.y,button_quit_dst.x,button_quit_dst.y,button_quit_dst.x+button_quit_dst.w,button_quit_dst.y+button_quit_dst.h)){
-                    running = 0;
-                    printf("affiche = %d\n", affiche);
-                }
-                if ( affiche == 0 && 0 == boutton(event.motion.x,event.motion.y,button_play_dst.x,button_play_dst.y,button_play_dst.x+button_play_dst.w,button_play_dst.y+button_play_dst.h)){
-                    affiche = 1;
-                    printf("affiche = %d\n", affiche);
-                }
-                if ( affiche == 1 && 0 == boutton(event.motion.x,event.motion.y,go_back_boutton_dst.x,go_back_boutton_dst.y,go_back_boutton_dst.x+go_back_boutton_dst.w,go_back_boutton_dst.y+go_back_boutton_dst.h)){
-                affiche = 0; 
-                                    printf("affiche = %d\n", affiche);
-               
-                }
-                if ( affiche == 1 && 0 == boutton(event.motion.x,event.motion.y,button_niveau1_dst.x,button_niveau1_dst.y,button_niveau1_dst.x+button_niveau1_dst.w,button_niveau1_dst.y+button_niveau1_dst.h)){
-                affiche = 2; 
-                                    printf("affiche = %d\n", affiche);
-               
-                }
-                if (affiche == 1 && 0 == boutton(event.motion.x,event.motion.y,button_niveau2_dst.x,button_niveau2_dst.y,button_niveau2_dst.x+button_niveau2_dst.w,button_niveau2_dst.y+button_niveau2_dst.h)){
-                affiche = 3; 
-                printf("affiche = %d\n", affiche);
-               
+            }
+
+            else if (event.type == SDL_MOUSEBUTTONDOWN){ //recupere les evenements de la souris
+                switch (event.type){ //recupere les evenements de la souris
+                    case SDL_MOUSEBUTTONDOWN: //deplacement de la souris 
+                        if ( affiche == 0 && 0 == boutton(event.motion.x,event.motion.y,button_quit_dst.x,button_quit_dst.y,button_quit_dst.x+button_quit_dst.w,button_quit_dst.y+button_quit_dst.h)){
+                            running = 0;
+                        }
+                        if ( affiche == 0 && 0 == boutton(event.motion.x,event.motion.y,button_play_dst.x,button_play_dst.y,button_play_dst.x+button_play_dst.w,button_play_dst.y+button_play_dst.h)){
+                        affiche = 1;                
+                        }
+                        if ( affiche == 1 && 0 == boutton(event.motion.x,event.motion.y,go_back_boutton_dst.x,go_back_boutton_dst.y,go_back_boutton_dst.x+go_back_boutton_dst.w,go_back_boutton_dst.y+go_back_boutton_dst.h)){
+                        affiche = 0;                
+                        }
+                        if ( affiche == 1 && 0 == boutton(event.motion.x,event.motion.y,button_niveau1_dst.x,button_niveau1_dst.y,button_niveau1_dst.x+button_niveau1_dst.w,button_niveau1_dst.y+button_niveau1_dst.h)){
+                        affiche = 2;                
+                        }
+                        if (affiche == 1 && 0 == boutton(event.motion.x,event.motion.y,button_niveau2_dst.x,button_niveau2_dst.y,button_niveau2_dst.x+button_niveau2_dst.w,button_niveau2_dst.y+button_niveau2_dst.h)){
+                        affiche = 3;                
+                        }
                 }
             }
         }
+
         SDL_RenderClear(renderer);
+
         if (affiche == 0){
             SDL_RenderCopy(renderer, tex_image_jeu, NULL, &name_dst);
             SDL_RenderCopy(renderer, tex_button_quit, NULL, &button_quit_dst);
@@ -142,11 +145,13 @@ int main(int argc, char *argv[])
             SDL_RenderCopy(renderer, tex_button_niveau4, NULL, &button_niveau4_dst);
             SDL_RenderCopy(renderer, tex_go_back_boutton, NULL, &go_back_boutton_dst);
             }
+
         if (affiche == 2){
             SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
         }
+
         if (affiche == 3){
-        SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
+            SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
         }
 
 
@@ -156,32 +161,34 @@ int main(int argc, char *argv[])
         SDL_RenderFillRect(renderer, &squareRect); //on remplit le rectangle avec la couleur rouge
 
 
+        if (affiche == 3){
+            if (mouvement_arriere == 0){
+                x = deplacement_en_x_avant(mouvement_avant);
+                y = deplacement_en_y_avant(mouvement_avant);
+            }
+            else if (mouvement_avant == 0){
+                x = deplacement_en_x_arriere(mouvement_arriere);
+                y = deplacement_en_y_arriere(mouvement_arriere);
+            }
 
-        if (mouvement_avant == 0){
-            x = deplacement_en_x_arriere(mouvement_arriere);
-            y = deplacement_en_y_arriere(mouvement_arriere);
+            //Ajoute l'image du perso (qu'on a MIS DANS NOTRE TEXTURE) au renderer
+            SDL_Rect src_perso = {x, y, 100, 100}; // par rapport à notre image, ici on dit qu'il part des coordonnées (x,y) et qu'il prend 100 pixels en largeur et 100 pixels en hauteur (c'est par rapport à la taille de l'image totale)
+            SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso); // on copie notre texture dans le renderer, en prenant en compte les coordonnées de src et dst
+            
+            //le perso est devant le carré rouge, car on a d'abord fait SDL_RenderFillRect, puis SDL_RenderCopy
         }
-        else if (mouvement_arriere == 0){
-            x = deplacement_en_x_avant(mouvement_avant);
-            y = deplacement_en_y_avant(mouvement_avant);
-        }
-
-
-        //Ajoute l'image du perso (qu'on a MIS DANS NOTRE TEXTURE) au renderer
-        SDL_Rect src_perso = {x, y, 210/3, 210/3}; // par rapport à notre image, ici on dit qu'il part des coordonnées (0,0) et qu'il prend 210/3 en largeur et 210/3 en hauteur
-        SDL_RenderCopy(renderer,thomas_texture,&src_perso,&dst_perso); // on copie notre texture dans le renderer, en prenant en compte les coordonnées de src et dst
-        
-        //le perso est devant le carré rouge, car on a d'abord fait SDL_RenderFillRect, puis SDL_RenderCopy
-
 
         // Mettre à jour l'affichage
         SDL_RenderPresent(renderer);
         SDL_Delay(80); 
+
+        //mouvement_arriere = 0;
+        //mouvement_avant = 0;
         
         
     
         
-    }
+    } //fin boucle while principale
     
 Quit :
     if (window != NULL){
