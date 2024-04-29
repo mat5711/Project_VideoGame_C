@@ -54,8 +54,8 @@ int main(int argc, char *argv[])
     SDL_Texture* tex_button_niveau4 = load_texture(renderer, "static/PP2I_image.webp");
     SDL_Texture* tex_go_back_boutton = load_texture(renderer, "static/PP2I_image.webp");
 
-    SDL_Surface* tmp = IMG_Load("static/thomas.png");
-    SDL_Texture* thomas_texture = SDL_CreateTextureFromSurface(renderer, tmp);
+    SDL_Surface* tmp = IMG_Load("static/base.png");
+    SDL_Texture* perso_texture = SDL_CreateTextureFromSurface(renderer, tmp);
     SDL_FreeSurface(tmp);
 
     int squareX = (w+500) / 2 - SQUARE_SIZE / 2;
@@ -75,7 +75,7 @@ int main(int argc, char *argv[])
                 case SDL_QUIT :  //quitter le jeux 
                 running = 0 ;
                 break ;
-                case SDL_KEYDOWN:   //appuyer sur n'importe 
+                case SDL_KEYDOWN:   //appuyer sur n'importe touche
                 switch (event.key.keysym.sym) {
                     case SDLK_ESCAPE:   //appuyer sur echap 
                         running = 0;
@@ -150,7 +150,6 @@ int main(int argc, char *argv[])
         if (mouvement_avant == 0){
             x = deplacement_en_x_arriere(mouvement_arriere);
             y = deplacement_en_y_arriere(mouvement_arriere);
-            SDL_Delay(80);
         }
         else if (mouvement_arriere == 0){
             x = deplacement_en_x_avant(mouvement_avant);
@@ -159,15 +158,15 @@ int main(int argc, char *argv[])
 
 
         //Ajoute l'image du perso (qu'on a MIS DANS NOTRE TEXTURE) au renderer
-        SDL_Rect src_perso = {x, y, 210/3, 210/3}; // par rapport à notre image, ici on dit qu'il part des coordonnées (0,0) et qu'il prend 210/3 en largeur et 210/3 en hauteur
-        SDL_RenderCopy(renderer,thomas_texture,&src_perso,&dst_perso); // on copie notre texture dans le renderer, en prenant en compte les coordonnées de src et dst
+        SDL_Rect src_perso = {x, y, 100, 100}; // par rapport à notre image, ici on dit qu'il part des coordonnées (x,y) et qu'il prend 100 pixels en largeur et 100 pixels en hauteur (c'est par rapport à la taille de l'image totale)
+        SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso); // on copie notre texture dans le renderer, en prenant en compte les coordonnées de src et dst
         
         //le perso est devant le carré rouge, car on a d'abord fait SDL_RenderFillRect, puis SDL_RenderCopy
 
 
         // Mettre à jour l'affichage
         SDL_RenderPresent(renderer);
-        //SDL_Delay(80); 
+        SDL_Delay(80); 
         
         
     
