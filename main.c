@@ -29,6 +29,7 @@ SDL_Rect dst_perso = {1500/2-135, 960/2-135, 200, 200}; // ici รงa correspoond ร
 int main(int argc, char *argv[]){
 
     int affiche = 0; //variable permettant de on se trouve a sur quel page 0 = menu|1 = choix du niveau|2=jeu|3=fiche technique 
+    int fond = 0; //variable permettant de savoir si on est sur le fond de la page 0 = plage | 1 = bar
     SDL_Window *window = NULL; //initalise la fenetre 
     SDL_Renderer *renderer = NULL; // initalise un render pour dessiner dans la fenetre 
     //SDL_Surface *img =NULL; //initialise une surface pour mettre une image
@@ -113,18 +114,21 @@ int main(int argc, char *argv[]){
                     case SDL_MOUSEBUTTONDOWN: //deplacement de la souris 
                         if ( affiche == 0 && 0 == boutton(event.motion.x,event.motion.y,button_quit_dst.x,button_quit_dst.y,button_quit_dst.x+button_quit_dst.w,button_quit_dst.y+button_quit_dst.h)){
                             running = 0;
+                            goto Quit;
                         }
                         if ( affiche == 0 && 0 == boutton(event.motion.x,event.motion.y,button_play_dst.x,button_play_dst.y,button_play_dst.x+button_play_dst.w,button_play_dst.y+button_play_dst.h)){
-                        affiche = 1;                
+                        affiche = 1;  
                         }
-                        if ( affiche == 1 && 0 == boutton(event.motion.x,event.motion.y,go_back_boutton_dst.x,go_back_boutton_dst.y,go_back_boutton_dst.x+go_back_boutton_dst.w,go_back_boutton_dst.y+go_back_boutton_dst.h)){
+                        else if ( affiche == 1 && 0 == boutton(event.motion.x,event.motion.y,go_back_boutton_dst.x,go_back_boutton_dst.y,go_back_boutton_dst.x+go_back_boutton_dst.w,go_back_boutton_dst.y+go_back_boutton_dst.h)){
                         affiche = 0;                
                         }
-                        if ( affiche == 1 && 0 == boutton(event.motion.x,event.motion.y,button_niveau1_dst.x,button_niveau1_dst.y,button_niveau1_dst.x+button_niveau1_dst.w,button_niveau1_dst.y+button_niveau1_dst.h)){
-                        affiche = 2;                
+                        else if ( affiche == 1 && 0 == boutton(event.motion.x,event.motion.y,button_niveau1_dst.x,button_niveau1_dst.y,button_niveau1_dst.x+button_niveau1_dst.w,button_niveau1_dst.y+button_niveau1_dst.h)){
+                        affiche = 3;
+                        fond = 0;   
                         }
-                        if (affiche == 1 && 0 == boutton(event.motion.x,event.motion.y,button_niveau2_dst.x,button_niveau2_dst.y,button_niveau2_dst.x+button_niveau2_dst.w,button_niveau2_dst.y+button_niveau2_dst.h)){
-                        affiche = 3;                
+                        else if (affiche == 1 && 0 == boutton(event.motion.x,event.motion.y,button_niveau2_dst.x,button_niveau2_dst.y,button_niveau2_dst.x+button_niveau2_dst.w,button_niveau2_dst.y+button_niveau2_dst.h)){
+                        affiche = 3; 
+                        fond = 1;                                              
                         }
                 }
             }
@@ -146,11 +150,11 @@ int main(int argc, char *argv[]){
             SDL_RenderCopy(renderer, tex_go_back_boutton, NULL, &go_back_boutton_dst);
             }
 
-        if (affiche == 2){
+        if (fond == 0 && affiche == 3){
             SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
         }
 
-        if (affiche == 3){
+        if (fond == 1 && affiche == 3){
             SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
         }
 
