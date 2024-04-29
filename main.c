@@ -4,8 +4,9 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "fonction_annexe.h"
+#include "main.h"
 
-#define TILE_SIZE 100;
+#define TILE_SIZE 50;
 
 SDL_Rect name_dst = {450, 100, 600,200 };
 SDL_Rect button_play_dst = {250, 400, 1000,200 };
@@ -28,7 +29,7 @@ SDL_Rect dst_perso = {1500/2-135, 960/2-135, 200, 200}; // ici ça correspoond �
 
 int main(int argc, char *argv[]){
 
-    int affiche = 0; //variable permettant de on se trouve a sur quel page 0 = menu|1 = choix du niveau|2=jeu|3=fiche technique 
+    int affiche = 3; //variable permettant de on se trouve a sur quel page 0 = menu|1 = choix du niveau|2=jeu|3=fiche technique 
     int fond = 0; //variable permettant de savoir si on est sur le fond de la page 0 = plage | 1 = bar
     SDL_Window *window = NULL; //initalise la fenetre 
     SDL_Renderer *renderer = NULL; // initalise un render pour dessiner dans la fenetre 
@@ -61,6 +62,16 @@ int main(int argc, char *argv[]){
     SDL_Texture* perso_texture = SDL_CreateTextureFromSurface(renderer, tmp);
     SDL_FreeSurface(tmp);
 
+    int speed_mob1 = 10;
+    SDL_Surface* img_mob = IMG_Load("static/base.png");
+    SDL_Texture* texture_mob = SDL_CreateTextureFromSurface(renderer, img_mob);
+    SDL_FreeSurface(img_mob);
+    bool direction_mob1 = true; //true vas a droite en avant et false vas a gauche en arriere
+    SDL_Rect mob1Rect={1500/2-135+500, 960/2-135, 100, 100}; // hitbox du mob
+    int sprite_x = 0; // coordonée du spirte du mobe equivalent de x pour le joueur
+    int sprite_y = 0; // coordonée du spirte du mobe equivalent de y pour le joueur
+    int i = 0;  // gere la course du sprite du mob equivalent mouvement_avant pour le joueur
+
     int squareX = (screen_width+500) / 2 - SQUARE_SIZE / 2;
     int squareY = scren_height / 2 - SQUARE_SIZE / 2;
 
@@ -71,6 +82,8 @@ int main(int argc, char *argv[]){
     int x = 0; // Position en x du sprite
     int y = 0; // Position en y du sprite
     int mouvement_arriere = 0;
+
+
 
     while (running) {  //boucle d'evenement
         while (SDL_PollEvent(&event) != 0) {  //recupere les evenements
@@ -149,22 +162,54 @@ int main(int argc, char *argv[]){
             SDL_RenderCopy(renderer, tex_button_niveau4, NULL, &button_niveau4_dst);
             SDL_RenderCopy(renderer, tex_go_back_boutton, NULL, &go_back_boutton_dst);
             }
-
         if (fond == 0 && affiche == 3){
             SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
         }
-
         if (fond == 1 && affiche == 3){
             SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
         }
 
 
-        //Dessiner le carré
-        SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255); //couleur rouge
-        SDL_Rect squareRect = {squareX, squareY, SQUARE_SIZE, SQUARE_SIZE}; //on crée un rectangle de taille SQUARE_SIZE, SQUARE_SIZE, et on le place aux coordonnées squareX, squareY
-        SDL_RenderFillRect(renderer, &squareRect); //on remplit le rectangle avec la couleur rouge
 
+        if (affiche == 3){
+            //Dessiner le carré
+            SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255); //couleur rouge
+            SDL_Rect squareRect = {squareX, squareY, SQUARE_SIZE, SQUARE_SIZE}; //on crée un rectangle de taille SQUARE_SIZE, SQUARE_SIZE, et on le place aux coordonnées squareX, squareY
+            SDL_RenderFillRect(renderer, &squareRect); //on remplit le rectangle avec la couleur rouge
 
+            //Créatkion du mob
+            Mob mob1 = {1500/2-135+500+squareX, squareY, texture_mob}; //sprit et position du mob
+            //gere le deplacement du mob
+            if (direction_mob1) {
+                mob1Rect.x += speed_mob1;
+                if (mob1Rect.x >= 1500/2-135+500+squareX+100) {
+                    direction_mob1 = false;
+                    i=0;
+                }
+                sprite_x = deplacement_en_x_avant(i);
+                sprite_y = deplacement_en_y_avant(i);
+                i++;
+            } else {
+                mob1Rect.x -= speed_mob1;
+                if (mob1Rect.x <= 1500/2-135+500+squareX-100) {
+                    direction_mob1 = true;
+                    i=0;
+                }
+                sprite_x = deplacement_en_x_arriere(i);
+                sprite_y = deplacement_en_y_arriere(i);
+                i++;
+        }        
+
+        SDL_Rect src_mob = {sprite_x, sprite_y, 100, 100};
+        SDL_RenderCopy(renderer, mob1.texture, &src_mob, &mob1Rect);
+
+        bool col = collision(&dst_perso, &mob1Rect);
+        if (col){
+            SDL_DestroyTexture(texture_mob);    
+        }
+        }
+
+        //gerer deplacement du perso 
         if (affiche == 3){
             if (mouvement_arriere == 0){
                 x = deplacement_en_x_avant(mouvement_avant);
@@ -178,9 +223,10 @@ int main(int argc, char *argv[]){
             //Ajoute l'image du perso (qu'on a MIS DANS NOTRE TEXTURE) au renderer
             SDL_Rect src_perso = {x, y, 100, 100}; // par rapport à notre image, ici on dit qu'il part des coordonnées (x,y) et qu'il prend 100 pixels en largeur et 100 pixels en hauteur (c'est par rapport à la taille de l'image totale)
             SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso); // on copie notre texture dans le renderer, en prenant en compte les coordonnées de src et dst
-            
             //le perso est devant le carré rouge, car on a d'abord fait SDL_RenderFillRect, puis SDL_RenderCopy
         }
+
+
 
         // Mettre à jour l'affichage
         SDL_RenderPresent(renderer);

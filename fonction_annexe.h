@@ -23,4 +23,8 @@ int deplacement_en_y_arriere(int mvt);
 
 bool collision(SDL_Rect* rect1, SDL_Rect* rect2);
 
+bool collision_left(SDL_Rect* rect1, SDL_Rect* rect2);
+
+bool collision_right(SDL_Rect* rect1, SDL_Rect* rect2);
+
 #endif

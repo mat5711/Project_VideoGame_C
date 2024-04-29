@@ -33,6 +33,11 @@ int SDL_RenderCopy(SDL_Renderer*   renderer,
 SDL_Surface* IMG_Load(const char *file);
 
 
+typedef struct {
+    int x, y; // Position du mob
+    SDL_Texture* texture; // Texture du mob
+} Mob;
+
 
 
    
