@@ -67,7 +67,7 @@ int main(int argc, char *argv[]){
     SDL_Event event; 
     int running = 1 ;
 
-    int mouvement_avant = 0; // Image de 0 à 8 pour le sprite
+    int mouvement_avant = 1; // Image de 0 à 8 pour le sprite
     int x = 0; // Position en x du sprite
     int y = 0; // Position en y du sprite
     int mouvement_arriere = 0;
@@ -186,14 +186,14 @@ int main(int argc, char *argv[]){
         SDL_RenderPresent(renderer);
         SDL_Delay(80); 
 
-        //mouvement_arriere = 0;
-        //mouvement_avant = 0;
-        
         
     
         
     } //fin boucle while principale
-    
+
+    printf("%d\n", mouvement_avant);
+
+
 Quit :
     if (window != NULL){
         SDL_DestroyWindow(window);
@@ -206,4 +206,7 @@ Quit :
     }
     SDL_Quit();
     return status;
+
+
+
 }
