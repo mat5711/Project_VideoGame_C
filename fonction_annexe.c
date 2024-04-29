@@ -5,8 +5,8 @@
 #include "fonction_annexe.h"
 
 
-const int w = 1500; //taille de la fennetre width
-const int h = 960;  //taille de la fenntre hauteur
+const int screen_width = 1500; //taille de la fennetre width
+const int scren_height = 960;  //taille de la fenntre hauteur
 
 const char *name_game = "static/PP2I_image.webp";
 extern SDL_Rect name_dst;
@@ -43,7 +43,7 @@ int init_SDL(void){
 
 int init_window_renderer(SDL_Window **window, SDL_Renderer **renderer) 
 {
-    if(0 != SDL_CreateWindowAndRenderer(w, h, SDL_WINDOW_SHOWN, window, renderer))
+    if(0 != SDL_CreateWindowAndRenderer(screen_width, scren_height, SDL_WINDOW_SHOWN, window, renderer))
     {
         fprintf(stderr, "Erreur SDL_CreateWindowAndRenderer : %s", SDL_GetError());
         return -1;
@@ -211,4 +211,11 @@ int deplacement_en_y_arriere(int mvt){
     else{
         return 0;
     }
+}
+
+bool collision(SDL_Rect* rect1, SDL_Rect* rect2){
+    if (rect1->x + rect1->w < rect2->x || rect1->x > rect2->x + rect2->w || rect1->y + rect1->h < rect2->y || rect1->y > rect2->y + rect2->h){
+        return false;
+    }
+    return true;
 }

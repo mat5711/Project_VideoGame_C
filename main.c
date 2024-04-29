@@ -5,6 +5,8 @@
 #include <stdio.h>
 #include "fonction_annexe.h"
 
+#define TILE_SIZE 100;
+
 SDL_Rect name_dst = {450, 100, 600,200 };
 SDL_Rect button_play_dst = {250, 400, 1000,200 };
 SDL_Rect button_quit_dst = {250, 600, 1000,200 };
@@ -15,10 +17,10 @@ SDL_Rect button_niveau3_dst= {100, 650, 600,200 };
 SDL_Rect button_niveau4_dst= {800, 650, 600,200 };
 SDL_Rect go_back_boutton_dst = {1400, 850, 50,50 };
 
-const int SQUARE_SIZE = 50;
-extern const int w,h;
+const int SQUARE_SIZE = 100;
+extern const int screen_width,scren_height; //taille de la fenetre
 
-SDL_Rect dst_perso = {800/2-135, 600/2-135, 300, 300}; // ici ça correspoond à ce qu'on veut afficher, on dit qu'il part des coordonnées (100,100) et qu'il prend 300 en largeur et 300 en hauteur
+SDL_Rect dst_perso = {1500/2-135, 960/2-135, 200, 200}; // ici ça correspoond à ce qu'on veut afficher, on dit qu'il part des coordonnées (100,100) et qu'il prend 300 en largeur et 300 en hauteur
 
 
 
@@ -26,7 +28,7 @@ SDL_Rect dst_perso = {800/2-135, 600/2-135, 300, 300}; // ici ça correspoond à
 
 int main(int argc, char *argv[])
 {
-    int affiche = 3; //variable permettant de on se trouve a sur quel page 0 = menu|1 = choix du niveau|2=jeu|3=fiche technique 
+    int affiche = 0; //variable permettant de on se trouve a sur quel page 0 = menu|1 = choix du niveau|2=jeu|3=fiche technique 
     SDL_Window *window = NULL; //initalise la fenetre 
     SDL_Renderer *renderer = NULL; // initalise un render pour dessiner dans la fenetre 
     //SDL_Surface *img =NULL; //initialise une surface pour mettre une image
@@ -58,8 +60,8 @@ int main(int argc, char *argv[])
     SDL_Texture* thomas_texture = SDL_CreateTextureFromSurface(renderer, tmp);
     SDL_FreeSurface(tmp);
 
-    int squareX = (w+500) / 2 - SQUARE_SIZE / 2;
-    int squareY = h / 2 - SQUARE_SIZE / 2;
+    int squareX = (screen_width+500) / 2 - SQUARE_SIZE / 2;
+    int squareY = scren_height / 2 - SQUARE_SIZE / 2;
 
     SDL_Event event; 
     int running = 1 ;
@@ -103,18 +105,26 @@ int main(int argc, char *argv[])
                 case SDL_MOUSEBUTTONDOWN: //deplacement de la souris 
                 if ( affiche == 0 && 0 == boutton(event.motion.x,event.motion.y,button_quit_dst.x,button_quit_dst.y,button_quit_dst.x+button_quit_dst.w,button_quit_dst.y+button_quit_dst.h)){
                     running = 0;
+                    printf("affiche = %d\n", affiche);
                 }
                 if ( affiche == 0 && 0 == boutton(event.motion.x,event.motion.y,button_play_dst.x,button_play_dst.y,button_play_dst.x+button_play_dst.w,button_play_dst.y+button_play_dst.h)){
-                affiche = 1;                
+                    affiche = 1;
+                    printf("affiche = %d\n", affiche);
                 }
                 if ( affiche == 1 && 0 == boutton(event.motion.x,event.motion.y,go_back_boutton_dst.x,go_back_boutton_dst.y,go_back_boutton_dst.x+go_back_boutton_dst.w,go_back_boutton_dst.y+go_back_boutton_dst.h)){
-                affiche = 0;                
+                affiche = 0; 
+                                    printf("affiche = %d\n", affiche);
+               
                 }
                 if ( affiche == 1 && 0 == boutton(event.motion.x,event.motion.y,button_niveau1_dst.x,button_niveau1_dst.y,button_niveau1_dst.x+button_niveau1_dst.w,button_niveau1_dst.y+button_niveau1_dst.h)){
-                affiche = 2;                
+                affiche = 2; 
+                                    printf("affiche = %d\n", affiche);
+               
                 }
                 if (affiche == 1 && 0 == boutton(event.motion.x,event.motion.y,button_niveau2_dst.x,button_niveau2_dst.y,button_niveau2_dst.x+button_niveau2_dst.w,button_niveau2_dst.y+button_niveau2_dst.h)){
-                affiche = 3;                
+                affiche = 3; 
+                printf("affiche = %d\n", affiche);
+               
                 }
             }
         }
@@ -124,7 +134,6 @@ int main(int argc, char *argv[])
             SDL_RenderCopy(renderer, tex_button_quit, NULL, &button_quit_dst);
             SDL_RenderCopy(renderer, tex_button_play, NULL, &button_play_dst);
         }
-
         if(affiche == 1){
             SDL_RenderCopy(renderer, tex_image_jeu, NULL, &name_dst);
             SDL_RenderCopy(renderer, tex_bar, NULL, &button_niveau1_dst);
@@ -141,16 +150,16 @@ int main(int argc, char *argv[])
         }
 
 
-        // Dessiner le carré
-        //SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255); //couleur rouge
-        //SDL_Rect squareRect = {squareX, squareY, SQUARE_SIZE, SQUARE_SIZE}; //on crée un rectangle de taille SQUARE_SIZE, SQUARE_SIZE, et on le place aux coordonnées squareX, squareY
-        //SDL_RenderFillRect(renderer, &squareRect); //on remplit le rectangle avec la couleur rouge
+        //Dessiner le carré
+        SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255); //couleur rouge
+        SDL_Rect squareRect = {squareX, squareY, SQUARE_SIZE, SQUARE_SIZE}; //on crée un rectangle de taille SQUARE_SIZE, SQUARE_SIZE, et on le place aux coordonnées squareX, squareY
+        SDL_RenderFillRect(renderer, &squareRect); //on remplit le rectangle avec la couleur rouge
+
 
 
         if (mouvement_avant == 0){
             x = deplacement_en_x_arriere(mouvement_arriere);
             y = deplacement_en_y_arriere(mouvement_arriere);
-            SDL_Delay(80);
         }
         else if (mouvement_arriere == 0){
             x = deplacement_en_x_avant(mouvement_avant);
@@ -167,7 +176,7 @@ int main(int argc, char *argv[])
 
         // Mettre à jour l'affichage
         SDL_RenderPresent(renderer);
-        //SDL_Delay(80); 
+        SDL_Delay(80); 
         
         
     
