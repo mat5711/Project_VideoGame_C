@@ -13,10 +13,7 @@ int img_init(void);
 int boutton (int xpos,int ypos,int x1,int y1,int x2,int y2);SDL_Texture* load_texture(SDL_Renderer *renderer, const char *path);
 SDL_Texture* load_texture(SDL_Renderer *renderer, const char *path);
 
-bool collision(SDL_Rect* rect1, SDL_Rect* rect2);
+int collision(SDL_Rect* rect1, SDL_Rect* rect2); //renvoie 0 si pas de collision 1 si collision gauche 2 si collision droite 3 si collision haut 4 si collision bas
 
-bool collision_left(SDL_Rect* rect1, SDL_Rect* rect2);
-
-bool collision_right(SDL_Rect* rect1, SDL_Rect* rect2);
 
 #endif

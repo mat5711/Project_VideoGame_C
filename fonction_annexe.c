@@ -92,25 +92,20 @@ void Quit_SDL(SDL_Window *window, SDL_Renderer *renderer, SDL_Texture *texture){
 
 
 
-bool collision(SDL_Rect* rect1, SDL_Rect* rect2){
-    if (rect1->x + rect1->w-60 < rect2->x || rect1->x > rect2->x + rect2->w -60|| rect1->y + rect1->h -40 < rect2->y || rect1->y > rect2->y + rect2->h-40){
-        return false;
+int collision(SDL_Rect* rect1, SDL_Rect* rect2){
+    if (rect1->x + rect1->w-60 < rect2->x ){
+        return 1; //collision gauche
     }
-    return true;
+    if (rect1->x > rect2->x + rect2->w -60){
+        return 2;//collision droite
+    }
+    if (rect1->y + rect1->h < rect2->y){
+        return 3;//collision haut
+    }
+    if (rect1->y > rect2->y + rect2->h){
+        return 4;//collision bas
+    }
+    return 0;
 }
 
-// Collision à gauche
-bool collision_left(SDL_Rect* rect1, SDL_Rect* rect2) {
-    if (rect1->x < rect2->x + rect2->w && rect1->x + rect1->w > rect2->x + rect2->w && rect1->y < rect2->y + rect2->h && rect1->y + rect1->h > rect2->y) {
-        return true;
-    }
-    return false;
-}
 
-// Collision à droite
-bool collision_right(SDL_Rect* rect1, SDL_Rect* rect2) {
-    if (rect1->x + rect1->w > rect2->x && rect1->x < rect2->x && rect1->y < rect2->y + rect2->h && rect1->y + rect1->h > rect2->y) {
-        return true;
-    }
-    return false;
-}
