@@ -78,7 +78,7 @@ int main(int argc, char *argv[]){
     SDL_Event event; 
     int running = 1 ;
 
-    int mouvement_avant = 1; // Image de 0 à 8 pour le sprite
+    int mouvement_avant = 1; //ATTENTION : commence à 1 pour que le sprite soit à l'arrêt au lancement du jeu
     int x = 0; // Position en x du sprite
     int y = 0; // Position en y du sprite
     int mouvement_arriere = 0;
@@ -93,12 +93,12 @@ int main(int argc, char *argv[]){
             else if (event.type == SDL_KEYUP) {
                 switch (event.key.keysym.sym) {
                     case SDLK_LEFT:
-                        mouvement_arriere = 0;
+                        mouvement_arriere = 3;
                         x = 400;
                         y = 100;
                         break;
                     case SDLK_RIGHT:
-                        mouvement_avant = 0;
+                        mouvement_avant = 3;
                         x = 0;
                         y = 0;
                         break;
