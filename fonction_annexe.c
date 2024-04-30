@@ -93,7 +93,7 @@ void Quit_SDL(SDL_Window *window, SDL_Renderer *renderer, SDL_Texture *texture){
 
 
 bool collision(SDL_Rect* rect1, SDL_Rect* rect2){
-    if (rect1->x + rect1->w < rect2->x || rect1->x > rect2->x + rect2->w || rect1->y + rect1->h < rect2->y || rect1->y > rect2->y + rect2->h){
+    if (rect1->x + rect1->w-60 < rect2->x || rect1->x > rect2->x + rect2->w -60|| rect1->y + rect1->h -40 < rect2->y || rect1->y > rect2->y + rect2->h-40){
         return false;
     }
     return true;

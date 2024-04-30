@@ -301,7 +301,7 @@ int main(int argc, char *argv[]){
                     SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
                 }
                 SDL_Rect src_perso = {x, y, 100, 100};
-                dst_perso.y = 860/2-135; //Un bloc = 50 pixels. Attention, x et y correspondent au point en haut à gauche de l'image
+                dst_perso.y = 760/2-135; //Un bloc = 50 pixels. Attention, x et y correspondent au point en haut à gauche de l'image
                 SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
                 SDL_RenderPresent(renderer);
                 SDL_Delay(80); 
