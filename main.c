@@ -7,7 +7,9 @@
 #include "main.h"
 #include "fonctions_deplacements.h"
 
-#define TILE_SIZE 50;int deplacement_en_x_avant(int mvt);
+#define TILE_SIZE 50;
+
+int deplacement_en_x_avant(int mvt);
 
 int deplacement_en_y_avant(int mvt);
 
@@ -26,10 +28,9 @@ SDL_Rect button_niveau3_dst= {100, 650, 600,200 };
 SDL_Rect button_niveau4_dst= {800, 650, 600,200 };
 SDL_Rect go_back_boutton_dst = {1400, 850, 50,50 };
 
-const int SQUARE_SIZE = 50;
 extern const int screen_width,scren_height; //taille de la fenetre
 
-SDL_Rect dst_perso = {1500/2-135, 960/2-135, 200, 200}; // ici ça correspoond à ce qu'on veut afficher, on dit qu'il part des coordonnées (100,100) et qu'il prend 300 en largeur et 300 en hauteur
+SDL_Rect dst_perso = {1500/2-135, 960-350, 200, 200}; // ici ça correspoond à ce qu'on veut afficher, on dit qu'il part des coordonnées (100,100) et qu'il prend 300 en largeur et 300 en hauteur
 
 
 
@@ -72,6 +73,11 @@ int main(int argc, char *argv[]){
     SDL_Texture* tex_button_niveau4 = load_texture(renderer, "static/PP2I_image.webp");
     SDL_Texture* tex_go_back_boutton = load_texture(renderer, "static/PP2I_image.webp");
 
+    SDL_Surface* map = IMG_Load("static/Niveaux/niveau_test.png");
+    SDL_Texture* tex_map = SDL_CreateTextureFromSurface(renderer, map);
+    SDL_FreeSurface(map);
+    int xpos_map = 200;
+    SDL_Rect map_src = {xpos_map, 0, 1500, 960};
     SDL_Surface* tmp = IMG_Load("static/base.png");
     SDL_Texture* perso_texture = SDL_CreateTextureFromSurface(renderer, tmp);
     SDL_FreeSurface(tmp);
@@ -86,8 +92,6 @@ int main(int argc, char *argv[]){
     int sprite_y = 0; // coordonée du spirte du mobe equivalent de y pour le joueur
     int i = 0;  // gere la course du sprite du mob equivalent mouvement_avant pour le joueur
 
-    int squareX = (screen_width+500) / 2 - SQUARE_SIZE / 2;
-    int squareY = scren_height / 2 - SQUARE_SIZE / 2;
 
     SDL_Event event; 
     int running = 1 ;
@@ -126,13 +130,13 @@ int main(int argc, char *argv[]){
                         running = 0;
                         break;
                     case SDLK_UP: // Flèche du haut
-                        squareY -= 10;
                         break;
                     case SDLK_DOWN: // Flèche du bas
-                        squareY += 10;
                         break;
                     case SDLK_LEFT: //  Flèche de gauche
-                        squareX += 10;
+                        if (xpos_map >= 0){
+                            xpos_map -= 10;
+                        }
                         if (mouvement_arriere % 9 == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
                             mouvement_arriere = mouvement_arriere + 1;
                         }
@@ -142,7 +146,9 @@ int main(int argc, char *argv[]){
                         y = deplacement_en_y_arriere(mouvement_arriere);
                         break;
                     case SDLK_RIGHT: // Flèche de droite
-                        squareX -= 10;
+                        if (xpos_map < 6000){
+                            xpos_map += 10;
+                        }
                         if (mouvement_avant % 9 == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
                             mouvement_avant = mouvement_avant + 1;
                         }
@@ -199,6 +205,8 @@ int main(int argc, char *argv[]){
 
         SDL_RenderClear(renderer);
 
+
+
         if (event.type == SDL_KEYUP) {
             mouvement_arriere = 0;
             mouvement_avant = 0;    
@@ -218,7 +226,9 @@ int main(int argc, char *argv[]){
             SDL_RenderCopy(renderer, tex_go_back_boutton, NULL, &go_back_boutton_dst);
             }
         if (fond == 0 && affiche == 3){
-            SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
+            SDL_Rect map_src = {xpos_map, 0, 1500, 960};
+            SDL_RenderCopy(renderer, tex_map, &map_src, NULL);
+            printf("xpos_map = %d\n", xpos_map);
         }
         if (fond == 1 && affiche == 3){
             SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
@@ -227,17 +237,13 @@ int main(int argc, char *argv[]){
 
 
         if (affiche == 3){
-            //Dessiner le carré
-            SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255); //couleur rouge
-            SDL_Rect squareRect = {squareX, squareY, SQUARE_SIZE, SQUARE_SIZE}; //on crée un rectangle de taille SQUARE_SIZE, SQUARE_SIZE, et on le place aux coordonnées squareX, squareY
-            SDL_RenderFillRect(renderer, &squareRect); //on remplit le rectangle avec la couleur rouge
 
             //Créatkion du mob
-            Mob mob1 = {1500/2-135+500+squareX, squareY, texture_mob1}; //sprit et position du mob
+            Mob mob1 = {1500/2-135+500, 200, texture_mob1}; //sprit et position du mob
             //gere le deplacement du mob
             if (direction_mob1) {
                 mob1Rect.x += speed_mob1;
-                if (mob1Rect.x >= 1500/2-135+500+squareX+100) {
+                if (mob1Rect.x >= 1500) {// coordonnée ou le mob change de direction
                     direction_mob1 = false;
                     i=0;
                 }
@@ -247,7 +253,7 @@ int main(int argc, char *argv[]){
                 } 
             else {
                 mob1Rect.x -= speed_mob1;
-                if (mob1Rect.x <= 1500/2-135+500+squareX-100) {
+                if (mob1Rect.x <= 200) {// coordonnée ou le mob change de direction
                     direction_mob1 = true;
                     i=0;
                 }
@@ -263,15 +269,7 @@ int main(int argc, char *argv[]){
         if (col){
             SDL_DestroyTexture(texture_mob1);    
         }
-        
-
-        bool col1 = collision(&dst_perso, &squareRect);
-        if(col1){
-            //mettre carré rouge en vert
-            SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);
-            SDL_RenderFillRect(renderer, &squareRect);
-
-        }
+    
         }
         
         //gerer deplacement du perso 
