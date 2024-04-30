@@ -90,7 +90,7 @@ int main(int argc, char *argv[]){
             if (event.type == SDL_QUIT) { // appui sur la croix de la fenêtre
                 running = 0;
             }
-            else if (event.type == SDL_KEYUP) {
+            else if (event.type == SDL_KEYUP) { // quand on arrête d'appuyer sur une touche du clavier
                 switch (event.key.keysym.sym) {
                     case SDLK_LEFT:
                         mouvement_arriere = 3;
@@ -117,6 +117,9 @@ int main(int argc, char *argv[]){
                         break;
                     case SDLK_LEFT: //  Flèche de gauche
                         squareX += 10;
+                        if (mouvement_arriere % 9 == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
+                            mouvement_arriere = mouvement_arriere + 1;
+                        }
                         mouvement_arriere = mouvement_arriere + 1;
                         mouvement_avant = 0;       
                         x = deplacement_en_x_arriere(mouvement_arriere);
@@ -124,6 +127,9 @@ int main(int argc, char *argv[]){
                         break;
                     case SDLK_RIGHT: // Flèche de droite
                         squareX -= 10;
+                        if (mouvement_avant % 9 == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
+                            mouvement_avant = mouvement_avant + 1;
+                        }
                         mouvement_avant = mouvement_avant + 1;
                         mouvement_arriere = 0;
                         x = deplacement_en_x_avant(mouvement_avant);
