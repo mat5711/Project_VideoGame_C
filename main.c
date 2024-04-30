@@ -5,8 +5,16 @@
 #include <stdio.h>
 #include "fonction_annexe.h"
 #include "main.h"
+#include "fonctions_deplacements.h"
 
-#define TILE_SIZE 50;
+#define TILE_SIZE 50;int deplacement_en_x_avant(int mvt);
+
+int deplacement_en_y_avant(int mvt);
+
+int deplacement_en_x_arriere(int mvt);
+
+int deplacement_en_y_arriere(int mvt);
+
 
 SDL_Rect name_dst = {450, 100, 600,200 };
 SDL_Rect button_play_dst = {250, 400, 1000,200 };
@@ -28,6 +36,12 @@ SDL_Rect dst_perso = {1500/2-135, 960/2-135, 200, 200}; // ici ça correspoond �
 
 
 int main(int argc, char *argv[]){
+
+    int *List_x = NULL;
+    int *List_y = NULL;
+    List_x = (int*)malloc(4*sizeof(int));
+    List_y = (int*)malloc(4*sizeof(int));
+    *List_x = 10000;
 
     int affiche = 3; //variable permettant de on se trouve a sur quel page 0 = menu|1 = choix du niveau|2=jeu|3=fiche technique 
     int fond = 0; //variable permettant de savoir si on est sur le fond de la page 0 = plage | 1 = bar
@@ -78,10 +92,12 @@ int main(int argc, char *argv[]){
     SDL_Event event; 
     int running = 1 ;
 
-    int mouvement_avant = 1; // Image de 0 à 8 pour le sprite
+    int mouvement_avant = 1; //ATTENTION : commence à 1 pour que le sprite soit à l'arrêt au lancement du jeu
     int x = 0; // Position en x du sprite
     int y = 0; // Position en y du sprite
     int mouvement_arriere = 0;
+    int jump_avant = 0;
+    int jump_arriere = 0;
 
 
 
@@ -90,15 +106,15 @@ int main(int argc, char *argv[]){
             if (event.type == SDL_QUIT) { // appui sur la croix de la fenêtre
                 running = 0;
             }
-            else if (event.type == SDL_KEYUP) {
+            else if (event.type == SDL_KEYUP) { // quand on arrête d'appuyer sur une touche du clavier
                 switch (event.key.keysym.sym) {
                     case SDLK_LEFT:
-                        mouvement_arriere = 0;
+                        mouvement_arriere = 3;
                         x = 400;
                         y = 100;
                         break;
                     case SDLK_RIGHT:
-                        mouvement_avant = 0;
+                        mouvement_avant = 3;
                         x = 0;
                         y = 0;
                         break;
@@ -117,6 +133,9 @@ int main(int argc, char *argv[]){
                         break;
                     case SDLK_LEFT: //  Flèche de gauche
                         squareX += 10;
+                        if (mouvement_arriere % 9 == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
+                            mouvement_arriere = mouvement_arriere + 1;
+                        }
                         mouvement_arriere = mouvement_arriere + 1;
                         mouvement_avant = 0;       
                         x = deplacement_en_x_arriere(mouvement_arriere);
@@ -124,11 +143,26 @@ int main(int argc, char *argv[]){
                         break;
                     case SDLK_RIGHT: // Flèche de droite
                         squareX -= 10;
+                        if (mouvement_avant % 9 == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
+                            mouvement_avant = mouvement_avant + 1;
+                        }
                         mouvement_avant = mouvement_avant + 1;
                         mouvement_arriere = 0;
                         x = deplacement_en_x_avant(mouvement_avant);
                         y = deplacement_en_y_avant(mouvement_avant);
-                        break; 
+                        break;
+                    case SDLK_SPACE: // Barre d'espace
+                        if (mouvement_arriere == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
+                            *List_x = 300;
+                            *(List_x+1) = 400;
+                            *(List_x+2) = 0;
+                            *(List_x+3) = 100;
+                            *List_y = 300;
+                            *(List_y+1) = 300;
+                            *(List_y+2) = 400;
+                            *(List_y+3) = 400;
+                        }
+                        break;
                 }    
             }
             else if (event.type == SDL_KEYDOWN) {
@@ -255,10 +289,30 @@ int main(int argc, char *argv[]){
         SDL_Delay(80); 
 
         
-    
+        if (*List_x != 10000){
+            for (int i=0; i<4; i++){
+                x = List_x[i];
+                y = List_y[i];
+                SDL_RenderClear(renderer);
+                if (fond == 0 && affiche == 3){
+                    SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
+                }
+                if (fond == 1 && affiche == 3){
+                    SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
+                }
+                SDL_Rect src_perso = {x, y, 100, 100};
+                SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
+                SDL_RenderPresent(renderer);
+                SDL_Delay(1000); 
+            }
+            *List_x = 10000;
+        }
+        
         
     } //fin boucle while principale
-
+    printf("List_x[0] = %d\n", *List_x);
+    free(List_x);
+    free(List_y);
 
 Quit :
     if (window != NULL){

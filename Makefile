@@ -2,7 +2,7 @@ TARGET = execute
 CC=gcc
 LDFLAGS=-lSDL2 -lSDL2_image 
 CFLAGS= -std=gnu11 -Wall -pedantic -O3 -g -fsanitize=address
-SRCS = main.c fonction_annexe.c
+SRCS = main.c fonction_annexe.c fonctions_deplacements.c
 OBJS = $(SRCS:.c=.o) 
 
 all : $(TARGET)
