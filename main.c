@@ -64,7 +64,7 @@ int main(int argc, char *argv[]){
 
     int speed_mob1 = 10;
     SDL_Surface* img_mob = IMG_Load("static/base.png");
-    SDL_Texture* texture_mob = SDL_CreateTextureFromSurface(renderer, img_mob);
+    SDL_Texture* texture_mob1 = SDL_CreateTextureFromSurface(renderer, img_mob);
     SDL_FreeSurface(img_mob);
     bool direction_mob1 = true; //true vas a droite en avant et false vas a gauche en arriere
     SDL_Rect mob1Rect={1500/2-135+500, 960/2-135, 100, 100}; // hitbox du mob
@@ -199,7 +199,7 @@ int main(int argc, char *argv[]){
             SDL_RenderFillRect(renderer, &squareRect); //on remplit le rectangle avec la couleur rouge
 
             //Créatkion du mob
-            Mob mob1 = {1500/2-135+500+squareX, squareY, texture_mob}; //sprit et position du mob
+            Mob mob1 = {1500/2-135+500+squareX, squareY, texture_mob1}; //sprit et position du mob
             //gere le deplacement du mob
             if (direction_mob1) {
                 mob1Rect.x += speed_mob1;
@@ -210,7 +210,8 @@ int main(int argc, char *argv[]){
                 sprite_x = deplacement_en_x_avant(i);
                 sprite_y = deplacement_en_y_avant(i);
                 i++;
-            } else {
+                } 
+            else {
                 mob1Rect.x -= speed_mob1;
                 if (mob1Rect.x <= 1500/2-135+500+squareX-100) {
                     direction_mob1 = true;
@@ -219,22 +220,31 @@ int main(int argc, char *argv[]){
                 sprite_x = deplacement_en_x_arriere(i);
                 sprite_y = deplacement_en_y_arriere(i);
                 i++;
-        }        
+            }        
 
-        SDL_Rect src_mob = {sprite_x, sprite_y, 100, 100};
+        SDL_Rect src_mob = {sprite_x, sprite_y, 73, 80};
         SDL_RenderCopy(renderer, mob1.texture, &src_mob, &mob1Rect);
 
         bool col = collision(&dst_perso, &mob1Rect);
         if (col){
-            SDL_DestroyTexture(texture_mob);    
+            SDL_DestroyTexture(texture_mob1);    
         }
-        }
+        
 
+        bool col1 = collision(&dst_perso, &squareRect);
+        if(col1){
+            //mettre carré rouge en vert
+            SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);
+            SDL_RenderFillRect(renderer, &squareRect);
+
+        }
+        }
+        
         //gerer deplacement du perso 
         if (affiche == 3){
 
             //Ajoute l'image du perso (qu'on a MIS DANS NOTRE TEXTURE) au renderer
-            SDL_Rect src_perso = {x, y, 100, 100}; // par rapport à notre image, ici on dit qu'il part des coordonnées (x,y) et qu'il prend 100 pixels en largeur et 100 pixels en hauteur (c'est par rapport à la taille de l'image totale)
+            SDL_Rect src_perso = {x, y, 73, 80}; // par rapport à notre image, ici on dit qu'il part des coordonnées (x,y) et qu'il prend 100 pixels en largeur et 100 pixels en hauteur (c'est par rapport à la taille de l'image totale)
             SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso); // on copie notre texture dans le renderer, en prenant en compte les coordonnées de src et dst
             //le perso est devant le carré rouge, car on a d'abord fait SDL_RenderFillRect, puis SDL_RenderCopy
         }
