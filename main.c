@@ -295,17 +295,21 @@ int main(int argc, char *argv[]){
                 y = List_y[i];
                 SDL_RenderClear(renderer);
                 if (fond == 0 && affiche == 3){
-                    SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
-                }
-                if (fond == 1 && affiche == 3){
                     SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
                 }
+                if (fond == 1 && affiche == 3){
+                    SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
+                }
                 SDL_Rect src_perso = {x, y, 100, 100};
+                dst_perso.y = 860/2-135; //Un bloc = 50 pixels. Attention, x et y correspondent au point en haut à gauche de l'image
                 SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
                 SDL_RenderPresent(renderer);
-                SDL_Delay(1000); 
+                SDL_Delay(80); 
             }
+            dst_perso.y = 960/2-135;
             *List_x = 10000;
+            x = 0;
+            y = 0;
         }
         
         
