@@ -52,8 +52,8 @@ int main(int argc, char *argv[]){
     SDL_Texture* tex_button_play = load_texture(renderer, "static/buttonplay.jpg");
     SDL_Texture* tex_button_quit = load_texture(renderer,"static/PP2I_image.webp");
     SDL_Texture* tex_image_jeu = load_texture(renderer, "static/PP2I_image.webp");
-    SDL_Texture* tex_plage = load_texture(renderer, "static/bar1.jpg");
-    SDL_Texture* tex_bar = load_texture(renderer, "static/plage.jpg");
+    SDL_Texture* tex_plage = load_texture(renderer, "static/plage.jpg");
+    SDL_Texture* tex_bar = load_texture(renderer, "static/bar1.jpg");
     SDL_Texture* tex_button_niveau3 = load_texture(renderer, "static/PP2I_image.webp");
     SDL_Texture* tex_button_niveau4 = load_texture(renderer, "static/PP2I_image.webp");
     SDL_Texture* tex_go_back_boutton = load_texture(renderer, "static/PP2I_image.webp");
@@ -78,7 +78,7 @@ int main(int argc, char *argv[]){
     SDL_Event event; 
     int running = 1 ;
 
-    int mouvement_avant = 0; // Image de 0 à 8 pour le sprite
+    int mouvement_avant = 1; // Image de 0 à 8 pour le sprite
     int x = 0; // Position en x du sprite
     int y = 0; // Position en y du sprite
     int mouvement_arriere = 0;
@@ -87,9 +87,23 @@ int main(int argc, char *argv[]){
 
     while (running) {  //boucle d'evenement
         while (SDL_PollEvent(&event) != 0) {  //recupere les evenements
-            if (event.type == SDL_QUIT) {
+            if (event.type == SDL_QUIT) { // appui sur la croix de la fenêtre
                 running = 0;
             }
+            else if (event.type == SDL_KEYUP) {
+                switch (event.key.keysym.sym) {
+                    case SDLK_LEFT:
+                        mouvement_arriere = 0;
+                        x = 400;
+                        y = 100;
+                        break;
+                    case SDLK_RIGHT:
+                        mouvement_avant = 0;
+                        x = 0;
+                        y = 0;
+                        break;
+                }
+            }    
             else if (event.type == SDL_KEYDOWN && affiche == 3) {
                 switch (event.key.keysym.sym) { //recupere les evenements du clavier
                     case SDLK_ESCAPE:   //appuyer sur echap 
@@ -104,16 +118,19 @@ int main(int argc, char *argv[]){
                     case SDLK_LEFT: //  Flèche de gauche
                         squareX += 10;
                         mouvement_arriere = mouvement_arriere + 1;
-                        mouvement_avant = 0;            
+                        mouvement_avant = 0;       
+                        x = deplacement_en_x_arriere(mouvement_arriere);
+                        y = deplacement_en_y_arriere(mouvement_arriere);
                         break;
                     case SDLK_RIGHT: // Flèche de droite
                         squareX -= 10;
                         mouvement_avant = mouvement_avant + 1;
                         mouvement_arriere = 0;
-                        break;
+                        x = deplacement_en_x_avant(mouvement_avant);
+                        y = deplacement_en_y_avant(mouvement_avant);
+                        break; 
                 }    
             }
-
             else if (event.type == SDL_KEYDOWN) {
                 switch (event.key.keysym.sym) { //recupere les evenements du clavier
                     case SDLK_ESCAPE:   //appuyer sur echap 
@@ -121,7 +138,6 @@ int main(int argc, char *argv[]){
                         break;
                 }
             }
-
             else if (event.type == SDL_MOUSEBUTTONDOWN){ //recupere les evenements de la souris
                 switch (event.type){ //recupere les evenements de la souris
                     case SDL_MOUSEBUTTONDOWN: //deplacement de la souris 
@@ -149,6 +165,11 @@ int main(int argc, char *argv[]){
 
         SDL_RenderClear(renderer);
 
+        if (event.type == SDL_KEYUP) {
+            mouvement_arriere = 0;
+            mouvement_avant = 0;    
+        }
+
         if (affiche == 0){
             SDL_RenderCopy(renderer, tex_image_jeu, NULL, &name_dst);
             SDL_RenderCopy(renderer, tex_button_quit, NULL, &button_quit_dst);
@@ -156,8 +177,8 @@ int main(int argc, char *argv[]){
         }
         if(affiche == 1){
             SDL_RenderCopy(renderer, tex_image_jeu, NULL, &name_dst);
-            SDL_RenderCopy(renderer, tex_bar, NULL, &button_niveau1_dst);
-            SDL_RenderCopy(renderer, tex_plage, NULL, &button_niveau2_dst);
+            SDL_RenderCopy(renderer, tex_plage, NULL, &button_niveau1_dst);
+            SDL_RenderCopy(renderer, tex_bar, NULL, &button_niveau2_dst);
             SDL_RenderCopy(renderer, tex_button_niveau3, NULL, &button_niveau3_dst);
             SDL_RenderCopy(renderer, tex_button_niveau4, NULL, &button_niveau4_dst);
             SDL_RenderCopy(renderer, tex_go_back_boutton, NULL, &go_back_boutton_dst);
@@ -211,14 +232,6 @@ int main(int argc, char *argv[]){
 
         //gerer deplacement du perso 
         if (affiche == 3){
-            if (mouvement_arriere == 0){
-                x = deplacement_en_x_avant(mouvement_avant);
-                y = deplacement_en_y_avant(mouvement_avant);
-            }
-            else if (mouvement_avant == 0){
-                x = deplacement_en_x_arriere(mouvement_arriere);
-                y = deplacement_en_y_arriere(mouvement_arriere);
-            }
 
             //Ajoute l'image du perso (qu'on a MIS DANS NOTRE TEXTURE) au renderer
             SDL_Rect src_perso = {x, y, 100, 100}; // par rapport à notre image, ici on dit qu'il part des coordonnées (x,y) et qu'il prend 100 pixels en largeur et 100 pixels en hauteur (c'est par rapport à la taille de l'image totale)
@@ -226,20 +239,17 @@ int main(int argc, char *argv[]){
             //le perso est devant le carré rouge, car on a d'abord fait SDL_RenderFillRect, puis SDL_RenderCopy
         }
 
-
-
+   
         // Mettre à jour l'affichage
         SDL_RenderPresent(renderer);
         SDL_Delay(80); 
 
-        //mouvement_arriere = 0;
-        //mouvement_avant = 0;
-        
         
     
         
     } //fin boucle while principale
-    
+
+
 Quit :
     if (window != NULL){
         SDL_DestroyWindow(window);
@@ -252,4 +262,7 @@ Quit :
     }
     SDL_Quit();
     return status;
+
+
+
 }
