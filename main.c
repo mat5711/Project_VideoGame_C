@@ -218,10 +218,10 @@ int main(int argc, char *argv[]){
             SDL_RenderCopy(renderer, tex_go_back_boutton, NULL, &go_back_boutton_dst);
             }
         if (fond == 0 && affiche == 3){
-            SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
+            SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
         }
         if (fond == 1 && affiche == 3){
-            SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
+            SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
         }
 
 
@@ -278,7 +278,7 @@ int main(int argc, char *argv[]){
         if (affiche == 3){
 
             //Ajoute l'image du perso (qu'on a MIS DANS NOTRE TEXTURE) au renderer
-            SDL_Rect src_perso = {x, y, 73, 80}; // par rapport à notre image, ici on dit qu'il part des coordonnées (x,y) et qu'il prend 100 pixels en largeur et 100 pixels en hauteur (c'est par rapport à la taille de l'image totale)
+            SDL_Rect src_perso = {x, y, 100, 100}; // par rapport à notre image, ici on dit qu'il part des coordonnées (x,y) et qu'il prend 100 pixels en largeur et 100 pixels en hauteur (c'est par rapport à la taille de l'image totale)
             SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso); // on copie notre texture dans le renderer, en prenant en compte les coordonnées de src et dst
             //le perso est devant le carré rouge, car on a d'abord fait SDL_RenderFillRect, puis SDL_RenderCopy
         }
