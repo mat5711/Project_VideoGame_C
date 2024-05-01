@@ -306,15 +306,16 @@ int main(int argc, char *argv[]){
             SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso); // on copie notre texture dans le renderer, en prenant en compte les coordonnées de src et dst
             //le perso est devant le carré rouge, car on a d'abord fait SDL_RenderFillRect, puis SDL_RenderCopy
             
+
             //recupere les coordonées du pixel qui est en bas du perso 
             //bool collision_sol = false;
             //for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) {
             //    int y = dst_perso.y + dst_perso.h;  // y coordinate of the top side
             //    Uint32 pixel = pixels[y * nb_map_surface->w + x];
-//
+
             //    Uint8 r, g, b;
             //    SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);
-//
+
             //    if (r==1 && g==1 && b==1){
             //        collision_sol = true;
             //    }            
@@ -326,10 +327,10 @@ int main(int argc, char *argv[]){
             //for (int x = dst_perso.x+xpos_map; x < dst_perso.x + dst_perso.w+xpos_map; x++) {
             //    int y = dst_perso.y;  // y coordinate of the top side
             //    Uint32 pixel = pixels[y * nb_map_surface->w + x];
-//
+
             //    Uint8 r, g, b;
             //    SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);
-//
+
             //    if (r==1 && g==1 && b==1){
             //        collision_plafond = true;
             //    }            
@@ -358,10 +359,22 @@ int main(int argc, char *argv[]){
                     SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
                 }
                 SDL_Rect src_perso = {x, y, 100, 100};
-                dst_perso.y = 760-350; //Un bloc = 50 pixels. Attention, x et y correspondent au point en haut à gauche de l'image
+                if (i==0){
+                    dst_perso.y = 960-350;
+                }
+                else if (i==1){
+                    dst_perso.y = 860-350;
+                }
+                else if (i==2){
+                    dst_perso.y = 760-350;
+                }
+                else if (i==3){
+                    dst_perso.y = 960-350;
+                }
+                //Remarque : pour le saut : Un bloc = 50 pixels. Attention, x et y correspondent au point en haut à gauche de l'image
                 SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
                 SDL_RenderPresent(renderer);
-                SDL_Delay(80); 
+                SDL_Delay(100); 
             }
             dst_perso.y = 960-350;
             *List_x = 10000;
