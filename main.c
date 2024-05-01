@@ -119,6 +119,7 @@ int main(int argc, char *argv[]){
 
 
 
+
     while (running) {  //boucle d'evenement
         while (SDL_PollEvent(&event) != 0) {  //recupere les evenements
             collision_mur_gauche = false;
@@ -197,7 +198,9 @@ int main(int argc, char *argv[]){
                     case SDLK_SPACE: // Barre d'espace
                         if (mouvement_arriere == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
                             jump_status = 1;
-                            j = 0;
+                            if (j==4){
+                                j = 0;
+                            }
                         }
                         break;
                 }    
