@@ -54,8 +54,28 @@ int main(int argc, char *argv[]){
     *(List_y_jump_avant+4) = 400;
     *(List_y_jump_avant+5) = 400;
     *(List_y_jump_avant+6) = 400;
+
+    int *List_x_jump_arriere = NULL;
+    int *List_y_jump_arriere = NULL;
+    List_x_jump_arriere = (int*)malloc(7*sizeof(int));
+    List_y_jump_arriere = (int*)malloc(7*sizeof(int));
+    *List_x_jump_arriere = 200;
+    *(List_x_jump_arriere+1) = 300;
+    *(List_x_jump_arriere+2) = 300;
+    *(List_x_jump_arriere+3) = 400;
+    *(List_x_jump_arriere+4) = 400;
+    *(List_x_jump_arriere+5) = 400;
+    *(List_x_jump_arriere+6) = 0;
+    *List_y_jump_arriere = 400;
+    *(List_y_jump_arriere+1) = 400;
+    *(List_y_jump_arriere+2) = 400;
+    *(List_y_jump_arriere+3) = 400;
+    *(List_y_jump_arriere+4) = 400;
+    *(List_y_jump_arriere+5) = 400;
+    *(List_y_jump_arriere+6) = 500;
     int jump_status = 0;
     int j = 0;
+    int jump_avant_arriere = 0; //vaut 1 si le saut est vers l'avant et 2 si le saut est en arriere
 
     int affiche = 3; //variable permettant de on se trouve a sur quel page 0 = menu|1 = choix du niveau|2=jeu|3=fiche technique 
     int fond = 0; //variable permettant de savoir si on est sur le fond de la page 0 = plage | 1 = bar
@@ -200,8 +220,14 @@ int main(int argc, char *argv[]){
                         y = deplacement_en_y_avant(mouvement_avant);
                         break;
                     case SDLK_SPACE: // Barre d'espace
-                        if (mouvement_arriere == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
-                            jump_status = 1;
+                        jump_status = 1;
+                        if (mouvement_arriere == 0){ // saut avant
+                            //jump_status = 1;
+                            jump_avant_arriere = 1;
+                        }
+                        else { // saut arrière
+                            //jump_status = 1;
+                            jump_avant_arriere = 2;
                         }
                         break;
                 }    
@@ -344,20 +370,26 @@ int main(int argc, char *argv[]){
             //    }            
             //    }
             //    printf("collision_plafond = %d\n", collision_plafond);
-        
-            
-
         }
 
+
         if (jump_status == 1){
-            x = List_x_jump_avant[j];
-            y = List_y_jump_avant[j];
+            if (jump_avant_arriere == 1){
+                x = List_x_jump_avant[j];
+                y = List_y_jump_avant[j];
+            }
+            else if (jump_avant_arriere == 2){
+                x = List_x_jump_arriere[j];
+                y = List_y_jump_arriere[j];
+            }
+
             //if (fond == 0 && affiche == 3){
             //    SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
             //}
             //if (fond == 1 && affiche == 3){
             //    SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
             //}
+
             SDL_Rect src_perso = {x, y, 100, 100};
             printf("j = %d\n", j);
             if (j==0){
@@ -386,6 +418,11 @@ int main(int argc, char *argv[]){
             const Uint8 *state = SDL_GetKeyboardState(NULL);
             if (state[SDL_SCANCODE_RIGHT]) {
                 xpos_map += 30;
+                jump_avant_arriere = 1;
+            }
+            else if (state[SDL_SCANCODE_LEFT]) {
+                xpos_map -= 30;
+                jump_avant_arriere = 2;
             }
 
             SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
@@ -395,9 +432,16 @@ int main(int argc, char *argv[]){
             
             if (j == 7){
                 jump_status = 0;
-                x = 0;
-                y = 0;
+                if (jump_avant_arriere == 1){
+                    x = 0;
+                    y = 0;
+                }
+                else if (jump_avant_arriere == 2){
+                    x = 400;
+                    y = 100;
+                }
                 j = 0;
+                jump_avant_arriere = 0;
             }
         }
 
@@ -413,6 +457,8 @@ int main(int argc, char *argv[]){
 
     free(List_x_jump_avant);
     free(List_y_jump_avant);
+    free(List_x_jump_arriere);
+    free(List_y_jump_arriere);
 
     printf("xpos map = %d\n", xpos_map);
 
