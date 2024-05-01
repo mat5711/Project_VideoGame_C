@@ -117,6 +117,7 @@ int main(int argc, char *argv[]){
     bool collision_mur_droit = false;
 
 
+
     while (running) {  //boucle d'evenement
         while (SDL_PollEvent(&event) != 0) {  //recupere les evenements
             collision_mur_gauche = false;
@@ -195,6 +196,7 @@ int main(int argc, char *argv[]){
                     case SDLK_SPACE: // Barre d'espace
                         if (mouvement_arriere == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
                             jump_status = 1;
+                            i = 0;
                         }
                         break;
                 }    
@@ -300,7 +302,7 @@ int main(int argc, char *argv[]){
         }
         
         //gerer deplacement du perso 
-        if (affiche == 3){
+        if (affiche == 3 && !jump_status){
 
             //Ajoute l'image du perso (qu'on a MIS DANS NOTRE TEXTURE) au renderer
             SDL_Rect src_perso = {x, y, 100, 100}; // par rapport à notre image, ici on dit qu'il part des coordonnées (x,y) et qu'il prend 100 pixels en largeur et 100 pixels en hauteur (c'est par rapport à la taille de l'image totale)
@@ -342,24 +344,17 @@ int main(int argc, char *argv[]){
 
         }
 
-   
-        // Mettre à jour l'affichage
-        SDL_RenderPresent(renderer);
-        SDL_Delay(80); 
-
-        
         if (jump_status == 1){
-            for (int i=0; i<4; i++){
                 x = List_x_jump_avant[i];
                 y = List_y_jump_avant[i];
-                SDL_RenderClear(renderer);
-                if (fond == 0 && affiche == 3){
-                    SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
-                }
-                if (fond == 1 && affiche == 3){
-                    SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
-                }
+                //if (fond == 0 && affiche == 3){
+                //    SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
+                //}
+                //if (fond == 1 && affiche == 3){
+                //    SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
+                //}
                 SDL_Rect src_perso = {x, y, 100, 100};
+                printf("i = %d\n", i);
                 if (i==0){
                     dst_perso.y = 960-350;
                 }
@@ -376,20 +371,29 @@ int main(int argc, char *argv[]){
                 
                 const Uint8 *state = SDL_GetKeyboardState(NULL);
                 if (state[SDL_SCANCODE_RIGHT]) {
-                    xpos_map += 20;
-                    printf("je rentre dans ce if\n");
+                    xpos_map += 30;
                 }
-                SDL_Rect map_src = {xpos_map, 0, 1500, 960};
-                SDL_RenderCopy(renderer, tex_map, &map_src, NULL);
+                //SDL_Rect map_src = {xpos_map, 0, 1500, 960};
+                //SDL_RenderCopy(renderer, tex_map, &map_src, NULL);
                 SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
                 SDL_RenderPresent(renderer);
-                SDL_Delay(100); 
+                SDL_Delay(1000); 
+            
+                dst_perso.y = 960-350;
+                i++;
+            
+            if (i == 4){
+                jump_status = 0;
+                x = 0;
+                y = 0;
             }
-            dst_perso.y = 960-350;
-            jump_status = 0;
-            x = 0;
-            y = 0;
         }
+        // Mettre à jour l'affichage
+        SDL_RenderPresent(renderer);
+        SDL_Delay(80); 
+
+        
+        
         
         
     } //fin boucle while principale
