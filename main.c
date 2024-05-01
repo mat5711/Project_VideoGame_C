@@ -30,9 +30,7 @@ SDL_Rect go_back_boutton_dst = {1400, 850, 50,50 };
 
 extern const int screen_width,scren_height; //taille de la fenetre
 
-SDL_Rect dst_perso = {1500/2-135, 960-350, 200, 200}; // ici ça correspoond à ce qu'on veut afficher, on dit qu'il part des coordonnées (100,100) et qu'il prend 300 en largeur et 300 en hauteur
-
-
+SDL_Rect dst_perso = {1500/2-135, 960-350, 200, 200}; // correspond au coordonnées en (x,y) du perso sur la map et de sa taille (largeur, hauteur)
 
 
 
@@ -40,16 +38,22 @@ int main(int argc, char *argv[]){
 
     int *List_x_jump_avant = NULL;
     int *List_y_jump_avant = NULL;
-    List_x_jump_avant = (int*)malloc(4*sizeof(int));
-    List_y_jump_avant = (int*)malloc(4*sizeof(int));
+    List_x_jump_avant = (int*)malloc(7*sizeof(int));
+    List_y_jump_avant = (int*)malloc(7*sizeof(int));
     *List_x_jump_avant = 300;
     *(List_x_jump_avant+1) = 400;
-    *(List_x_jump_avant+2) = 0;
-    *(List_x_jump_avant+3) = 100;
+    *(List_x_jump_avant+2) = 400;
+    *(List_x_jump_avant+3) = 0;
+    *(List_x_jump_avant+4) = 0;
+    *(List_x_jump_avant+5) = 0;
+    *(List_x_jump_avant+6) = 100;
     *List_y_jump_avant = 300;
     *(List_y_jump_avant+1) = 300;
-    *(List_y_jump_avant+2) = 400;
+    *(List_y_jump_avant+2) = 300;
     *(List_y_jump_avant+3) = 400;
+    *(List_y_jump_avant+4) = 400;
+    *(List_y_jump_avant+5) = 400;
+    *(List_y_jump_avant+6) = 400;
     int jump_status = 0;
     int j = 0;
 
@@ -198,9 +202,6 @@ int main(int argc, char *argv[]){
                     case SDLK_SPACE: // Barre d'espace
                         if (mouvement_arriere == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
                             jump_status = 1;
-                            if (j==4){
-                                j = 0;
-                            }
                         }
                         break;
                 }    
@@ -349,49 +350,57 @@ int main(int argc, char *argv[]){
         }
 
         if (jump_status == 1){
-                x = List_x_jump_avant[j];
-                y = List_y_jump_avant[j];
-                //if (fond == 0 && affiche == 3){
-                //    SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
-                //}
-                //if (fond == 1 && affiche == 3){
-                //    SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
-                //}
-                SDL_Rect src_perso = {x, y, 100, 100};
-                printf("j = %d\n", j);
-                if (j==0){
-                    dst_perso.y = 960-350;
-                }
-                else if (j==1){
-                    dst_perso.y = 860-350;
-                }
-                else if (j==2){
-                    dst_perso.y = 760-350;
-                }
-                else if (j==3){
-                    dst_perso.y = 960-350;
-                }
-                //Remarque : pour le saut : Un bloc = 50 pixels. Attention, x et y correspondent au point en haut à gauche de l'image
-                
-                const Uint8 *state = SDL_GetKeyboardState(NULL);
-                if (state[SDL_SCANCODE_RIGHT]) {
-                    xpos_map += 30;
-                }
-                //SDL_Rect map_src = {xpos_map, 0, 1500, 960};
-                //SDL_RenderCopy(renderer, tex_map, &map_src, NULL);
-                SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
-                SDL_RenderPresent(renderer);
-                //SDL_Delay(20); 
-            
+            x = List_x_jump_avant[j];
+            y = List_y_jump_avant[j];
+            //if (fond == 0 && affiche == 3){
+            //    SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
+            //}
+            //if (fond == 1 && affiche == 3){
+            //    SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
+            //}
+            SDL_Rect src_perso = {x, y, 100, 100};
+            printf("j = %d\n", j);
+            if (j==0){
                 dst_perso.y = 960-350;
-                j++;
+            }
+            else if (j==1){
+                dst_perso.y = 860-350;
+            }
+            else if (j==2){
+                dst_perso.y = 800-350;
+            }
+            else if (j==3){
+                dst_perso.y = 760-350;
+            }
+            else if (j==4){
+                dst_perso.y = 860-350;
+            }
+            else if (j==5){
+                dst_perso.y = 900-350;
+            }
+            else if (j==6){
+                dst_perso.y = 960-350;
+            }
+            //Remarque : pour le saut : Un bloc = 50 pixels. Attention, x et y correspondent au point en haut à gauche de l'image
+                
+            const Uint8 *state = SDL_GetKeyboardState(NULL);
+            if (state[SDL_SCANCODE_RIGHT]) {
+                xpos_map += 30;
+            }
+
+            SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
+
+            dst_perso.y = 960-350;
+            j++;
             
-            if (j == 4){
+            if (j == 7){
                 jump_status = 0;
                 x = 0;
                 y = 0;
+                j = 0;
             }
         }
+
         // Mettre à jour l'affichage
         SDL_RenderPresent(renderer);
         SDL_Delay(80); 
