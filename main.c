@@ -148,7 +148,7 @@ int main(int argc, char *argv[]){
         while (SDL_PollEvent(&event) != 0) {  //recupere les evenements
             collision_mur_gauche = false;
             for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-47; y++) {
-                int x = dst_perso.x +xpos_map;  // x coordinate of the left side
+                int x = dst_perso.x +xpos_map+50;  // x coordinate of the left side
                 Uint32 pixel = pixels[y * nb_map_surface->w + x];
 
                 Uint8 r, g, b;
@@ -159,7 +159,7 @@ int main(int argc, char *argv[]){
             }
             collision_mur_droit = false;
             for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-47; y++) {
-                int x = dst_perso.x + dst_perso.w +xpos_map;  // x coordinate of the left side
+                int x = dst_perso.x + dst_perso.w +xpos_map-50;  // x coordinate of the left side
                 Uint32 pixel = pixels[y * nb_map_surface->w + x];
 
                 Uint8 r, g, b;
@@ -331,30 +331,36 @@ int main(int argc, char *argv[]){
         }
     
         }
+        bool collision_sol = false;
+            for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) {
+                int y = dst_perso.y + dst_perso.h-45;  // y coordinate of the top side
+                Uint32 pixel = pixels[y * nb_map_surface->w + x];
+                Uint8 r, g, b;
+                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);
+                if (r==1 && g==1 && b==1){
+                    collision_sol = true;
+                }            
+                }
+        printf("collision_sol = %d\n", collision_sol);
         
         //gerer deplacement du perso 
-        if (affiche == 3 && !jump_status){
+        if (affiche == 3 && !jump_status && collision_sol){
 
             //Ajoute l'image du perso (qu'on a MIS DANS NOTRE TEXTURE) au renderer
             SDL_Rect src_perso = {x, y, 100, 100}; // par rapport à notre image, ici on dit qu'il part des coordonnées (x,y) et qu'il prend 100 pixels en largeur et 100 pixels en hauteur (c'est par rapport à la taille de l'image totale)
             SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso); // on copie notre texture dans le renderer, en prenant en compte les coordonnées de src et dst
             //le perso est devant le carré rouge, car on a d'abord fait SDL_RenderFillRect, puis SDL_RenderCopy
+        }
+
+        if (!collision_sol && dst_perso.y < 740){
+            dst_perso.y += 10;
+            SDL_Rect src_perso = {x, y, 100, 100};
+            SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
+            printf("dst_perso.y = %d\n", dst_perso.y);
+        }
+
+
             
-
-            //recupere les coordonées du pixel qui est en bas du perso 
-            //bool collision_sol = false;
-            //for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) {
-            //    int y = dst_perso.y + dst_perso.h;  // y coordinate of the top side
-            //    Uint32 pixel = pixels[y * nb_map_surface->w + x];
-
-            //    Uint8 r, g, b;
-            //    SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);
-
-            //    if (r==1 && g==1 && b==1){
-            //        collision_sol = true;
-            //    }            
-            //    }
-            //    printf("collision_sol = %d\n", collision_sol);
 
             //gere les collisions avec le plafond doit empecher le perso de passer au dessus du plafond
             //bool collision_plafond = false;
@@ -370,7 +376,7 @@ int main(int argc, char *argv[]){
             //    }            
             //    }
             //    printf("collision_plafond = %d\n", collision_plafond);
-        }
+        
 
 
         if (jump_status == 1){
@@ -383,15 +389,7 @@ int main(int argc, char *argv[]){
                 y = List_y_jump_arriere[j];
             }
 
-            //if (fond == 0 && affiche == 3){
-            //    SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
-            //}
-            //if (fond == 1 && affiche == 3){
-            //    SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
-            //}
-
             SDL_Rect src_perso = {x, y, 100, 100};
-            printf("j = %d\n", j);
             if (j==0){
                 dst_perso.y = 960-350;
             }
@@ -445,9 +443,17 @@ int main(int argc, char *argv[]){
             }
         }
 
+
+        
+
         // Mettre à jour l'affichage
         SDL_RenderPresent(renderer);
-        SDL_Delay(80); 
+        SDL_Delay(80);
+        if (dst_perso.y == 740){ // si le perso meurt de chute 
+            affiche = 1; // renvoie sur le choix du niveaux 
+            xpos_map = 20; //remet la position du perso intial en x
+            dst_perso.y = 960-350; //remet la position du perso intial en y 
+        } 
 
         
         
