@@ -38,11 +38,18 @@ SDL_Rect dst_perso = {1500/2-135, 960-350, 200, 200}; // ici ça correspoond à 
 
 int main(int argc, char *argv[]){
 
-    int *List_x = NULL;
-    int *List_y = NULL;
-    List_x = (int*)malloc(4*sizeof(int));
-    List_y = (int*)malloc(4*sizeof(int));
-    *List_x = 10000;
+    int *List_x_jump_avant = NULL;
+    int *List_y_jump_avant = NULL;
+    List_x_jump_avant = (int*)malloc(4*sizeof(int));
+    List_y_jump_avant = (int*)malloc(4*sizeof(int));
+    *List_x_jump_avant = 10000;
+    *(List_x_jump_avant+1) = 400;
+    *(List_x_jump_avant+2) = 0;
+    *(List_x_jump_avant+3) = 100;
+    *List_y_jump_avant = 300;
+    *(List_y_jump_avant+1) = 300;
+    *(List_y_jump_avant+2) = 400;
+    *(List_y_jump_avant+3) = 400;
 
     int affiche = 3; //variable permettant de on se trouve a sur quel page 0 = menu|1 = choix du niveau|2=jeu|3=fiche technique 
     int fond = 0; //variable permettant de savoir si on est sur le fond de la page 0 = plage | 1 = bar
@@ -104,14 +111,14 @@ int main(int argc, char *argv[]){
     int x = 0; // Position en x du sprite
     int y = 0; // Position en y du sprite
     int mouvement_arriere = 0;
-    int jump_avant = 0;
-    int jump_arriere = 0;
 
+    bool collision_mur_gauche = false;
+    bool collision_mur_droit = false;
 
 
     while (running) {  //boucle d'evenement
         while (SDL_PollEvent(&event) != 0) {  //recupere les evenements
-            bool collision_mur_gauche = false;
+            collision_mur_gauche = false;
             for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-47; y++) {
                 int x = dst_perso.x +xpos_map;  // x coordinate of the left side
                 Uint32 pixel = pixels[y * nb_map_surface->w + x];
@@ -122,7 +129,7 @@ int main(int argc, char *argv[]){
                     collision_mur_gauche = true;
                 }    
             }
-            bool collision_mur_droit = false;
+            collision_mur_droit = false;
             for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-47; y++) {
                 int x = dst_perso.x + dst_perso.w +xpos_map;  // x coordinate of the left side
                 Uint32 pixel = pixels[y * nb_map_surface->w + x];
@@ -186,14 +193,7 @@ int main(int argc, char *argv[]){
                         break;
                     case SDLK_SPACE: // Barre d'espace
                         if (mouvement_arriere == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
-                            *List_x = 300;
-                            *(List_x+1) = 400;
-                            *(List_x+2) = 0;
-                            *(List_x+3) = 100;
-                            *List_y = 300;
-                            *(List_y+1) = 300;
-                            *(List_y+2) = 400;
-                            *(List_y+3) = 400;
+                            *List_x_jump_avant = 300;
                         }
                         break;
                 }    
@@ -347,10 +347,10 @@ int main(int argc, char *argv[]){
         SDL_Delay(80); 
 
         
-        if (*List_x != 10000){
+        if (*List_x_jump_avant != 10000){
             for (int i=0; i<4; i++){
-                x = List_x[i];
-                y = List_y[i];
+                x = List_x_jump_avant[i];
+                y = List_y_jump_avant[i];
                 SDL_RenderClear(renderer);
                 if (fond == 0 && affiche == 3){
                     SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
@@ -377,7 +377,7 @@ int main(int argc, char *argv[]){
                 SDL_Delay(100); 
             }
             dst_perso.y = 960-350;
-            *List_x = 10000;
+            *List_x_jump_avant = 10000;
             x = 0;
             y = 0;
         }
@@ -385,8 +385,8 @@ int main(int argc, char *argv[]){
         
     } //fin boucle while principale
 
-    free(List_x);
-    free(List_y);
+    free(List_x_jump_avant);
+    free(List_y_jump_avant);
 
 Quit :
     SDL_FreeSurface(nb_map_surface);
