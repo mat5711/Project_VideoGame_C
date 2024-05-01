@@ -115,9 +115,27 @@ int main(int argc, char *argv[]){
 
     int xpos_map = 200;
     SDL_Rect map_src = {xpos_map, 0, 1500, 960};
-    SDL_Surface* tmp = IMG_Load("static/base.png");
+
+    SDL_Surface* tmp = IMG_Load("static/Personnages/base.png");
     SDL_Texture* perso_texture = SDL_CreateTextureFromSurface(renderer, tmp);
     SDL_FreeSurface(tmp);
+
+    SDL_Surface* tmp1 = IMG_Load("static/Personnages/mathieu.png");
+    SDL_Texture* perso_texture_mathieu = SDL_CreateTextureFromSurface(renderer, tmp1);
+    SDL_FreeSurface(tmp1);
+
+    SDL_Surface* tmp2 = IMG_Load("static/Personnages/manu.png");
+    SDL_Texture* perso_texture_manu = SDL_CreateTextureFromSurface(renderer, tmp2);
+    SDL_FreeSurface(tmp2);
+
+    SDL_Surface* tmp3 = IMG_Load("static/Personnages/ingrid.png");
+    SDL_Texture* perso_texture_ingrid = SDL_CreateTextureFromSurface(renderer, tmp3);
+    SDL_FreeSurface(tmp3);
+
+    SDL_Surface* tmp4 = IMG_Load("static/Personnages/thomas.png");
+    SDL_Texture* perso_texture_thomas = SDL_CreateTextureFromSurface(renderer, tmp4);
+    SDL_FreeSurface(tmp4);
+
 
     int speed_mob1 = 10;
     SDL_Surface* img_mob = IMG_Load("static/base.png");
@@ -142,6 +160,8 @@ int main(int argc, char *argv[]){
     bool collision_mur_droit = false;
 
 
+    const Uint8 *state = SDL_GetKeyboardState(NULL);
+    int test = 0;
 
 
     while (running) {  //boucle d'evenement
@@ -186,7 +206,7 @@ int main(int argc, char *argv[]){
                         break;
                 }
             }    
-            else if (event.type == SDL_KEYDOWN && affiche == 3) {
+            else if (event.type == SDL_KEYDOWN && affiche == 3) { //événements du clavier QUAND on est en jeu
                 switch (event.key.keysym.sym) { //recupere les evenements du clavier
                     case SDLK_ESCAPE:   //appuyer sur echap 
                         running = 0;
@@ -218,6 +238,13 @@ int main(int argc, char *argv[]){
                         mouvement_arriere = 0;
                         x = deplacement_en_x_avant(mouvement_avant);
                         y = deplacement_en_y_avant(mouvement_avant);
+                        /*if (state[SDL_SCANCODE_RIGHT] && test == 1) {
+                            SDL_Event sdlevent;
+                            sdlevent.type = SDL_KEYDOWN;
+                            sdlevent.key.keysym.sym = SDLK_RIGHT;
+                            SDL_PushEvent(&sdlevent);
+                            printf("je rentre dans ce if pour le sprint\n");
+                        }*/
                         break;
                     case SDLK_SPACE: // Barre d'espace
                         jump_status = 1;
@@ -229,6 +256,18 @@ int main(int argc, char *argv[]){
                             //jump_status = 1;
                             jump_avant_arriere = 2;
                         }
+                        break;
+                    case SDLK_a: //touche a
+                        perso_texture = perso_texture_mathieu;
+                        break;
+                    case SDLK_z: //touche z
+                        perso_texture = perso_texture_ingrid;
+                        break;
+                    case SDLK_e: //touche e
+                        perso_texture = perso_texture_manu;
+                        break;
+                    case SDLK_r: //touche r
+                        perso_texture = perso_texture_thomas;
                         break;
                 }    
             }
@@ -374,6 +413,9 @@ int main(int argc, char *argv[]){
 
 
         if (jump_status == 1){
+
+            test = 0;
+
             if (jump_avant_arriere == 1){
                 x = List_x_jump_avant[j];
                 y = List_y_jump_avant[j];
@@ -415,12 +457,12 @@ int main(int argc, char *argv[]){
             }
             //Remarque : pour le saut : Un bloc = 50 pixels. Attention, x et y correspondent au point en haut à gauche de l'image
                 
-            const Uint8 *state = SDL_GetKeyboardState(NULL);
-            if (state[SDL_SCANCODE_RIGHT]) {
+            //const Uint8 *state = SDL_GetKeyboardState(NULL);
+            if (state[SDL_SCANCODE_RIGHT]) { //la touche droite est appuyée pendant le saut
                 xpos_map += 30;
                 jump_avant_arriere = 1;
             }
-            else if (state[SDL_SCANCODE_LEFT]) {
+            else if (state[SDL_SCANCODE_LEFT]) { //la touche gauche est appuyée pendant le saut
                 xpos_map -= 30;
                 jump_avant_arriere = 2;
             }
@@ -435,10 +477,15 @@ int main(int argc, char *argv[]){
                 if (jump_avant_arriere == 1){
                     x = 0;
                     y = 0;
-                    SDL_Event sdlevent;
-                    sdlevent.type = SDL_KEYDOWN;
-                    sdlevent.key.keysym.sym = SDLK_RIGHT;
-                    SDL_PushEvent(&sdlevent);
+                    /*
+                    if(state[SDL_SCANCODE_RIGHT]){
+                        test = 1;
+                        SDL_Event sdlevent;
+                        sdlevent.type = SDL_KEYDOWN;
+                        sdlevent.key.keysym.sym = SDLK_RIGHT;
+                        SDL_PushEvent(&sdlevent);
+                    }*/
+
                 }
                 else if (jump_avant_arriere == 2){
                     x = 400;
