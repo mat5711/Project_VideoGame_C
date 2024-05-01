@@ -435,6 +435,10 @@ int main(int argc, char *argv[]){
                 if (jump_avant_arriere == 1){
                     x = 0;
                     y = 0;
+                    SDL_Event sdlevent;
+                    sdlevent.type = SDL_KEYDOWN;
+                    sdlevent.key.keysym.sym = SDLK_RIGHT;
+                    SDL_PushEvent(&sdlevent);
                 }
                 else if (jump_avant_arriere == 2){
                     x = 400;
