@@ -299,12 +299,12 @@ int main(int argc, char *argv[]){
                     SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
                 }
                 SDL_Rect src_perso = {x, y, 100, 100};
-                dst_perso.y = 760/2-135; //Un bloc = 50 pixels. Attention, x et y correspondent au point en haut à gauche de l'image
+                dst_perso.y = 760-350; //Un bloc = 50 pixels. Attention, x et y correspondent au point en haut à gauche de l'image
                 SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
                 SDL_RenderPresent(renderer);
                 SDL_Delay(80); 
             }
-            dst_perso.y = 960/2-135;
+            dst_perso.y = 960-350;
             *List_x = 10000;
             x = 0;
             y = 0;
@@ -312,7 +312,7 @@ int main(int argc, char *argv[]){
         
         
     } //fin boucle while principale
-    printf("List_x[0] = %d\n", *List_x);
+
     free(List_x);
     free(List_y);
 
