@@ -42,7 +42,7 @@ int main(int argc, char *argv[]){
     int *List_y_jump_avant = NULL;
     List_x_jump_avant = (int*)malloc(4*sizeof(int));
     List_y_jump_avant = (int*)malloc(4*sizeof(int));
-    *List_x_jump_avant = 10000;
+    *List_x_jump_avant = 300;
     *(List_x_jump_avant+1) = 400;
     *(List_x_jump_avant+2) = 0;
     *(List_x_jump_avant+3) = 100;
@@ -50,6 +50,7 @@ int main(int argc, char *argv[]){
     *(List_y_jump_avant+1) = 300;
     *(List_y_jump_avant+2) = 400;
     *(List_y_jump_avant+3) = 400;
+    int jump_status = 0;
 
     int affiche = 3; //variable permettant de on se trouve a sur quel page 0 = menu|1 = choix du niveau|2=jeu|3=fiche technique 
     int fond = 0; //variable permettant de savoir si on est sur le fond de la page 0 = plage | 1 = bar
@@ -193,7 +194,7 @@ int main(int argc, char *argv[]){
                         break;
                     case SDLK_SPACE: // Barre d'espace
                         if (mouvement_arriere == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
-                            *List_x_jump_avant = 300;
+                            jump_status = 1;
                         }
                         break;
                 }    
@@ -347,7 +348,7 @@ int main(int argc, char *argv[]){
         SDL_Delay(80); 
 
         
-        if (*List_x_jump_avant != 10000){
+        if (jump_status == 1){
             for (int i=0; i<4; i++){
                 x = List_x_jump_avant[i];
                 y = List_y_jump_avant[i];
@@ -372,12 +373,20 @@ int main(int argc, char *argv[]){
                     dst_perso.y = 960-350;
                 }
                 //Remarque : pour le saut : Un bloc = 50 pixels. Attention, x et y correspondent au point en haut à gauche de l'image
+                
+                const Uint8 *state = SDL_GetKeyboardState(NULL);
+                if (state[SDL_SCANCODE_RIGHT]) {
+                    xpos_map += 20;
+                    printf("je rentre dans ce if\n");
+                }
+                SDL_Rect map_src = {xpos_map, 0, 1500, 960};
+                SDL_RenderCopy(renderer, tex_map, &map_src, NULL);
                 SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
                 SDL_RenderPresent(renderer);
                 SDL_Delay(100); 
             }
             dst_perso.y = 960-350;
-            *List_x_jump_avant = 10000;
+            jump_status = 0;
             x = 0;
             y = 0;
         }
@@ -387,6 +396,8 @@ int main(int argc, char *argv[]){
 
     free(List_x_jump_avant);
     free(List_y_jump_avant);
+
+    printf("xpos map = %d\n", xpos_map);
 
 Quit :
     SDL_FreeSurface(nb_map_surface);
