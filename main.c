@@ -352,7 +352,7 @@ int main(int argc, char *argv[]){
             for (int i=0; i<4; i++){
                 x = List_x_jump_avant[i];
                 y = List_y_jump_avant[i];
-                SDL_RenderClear(renderer);
+                //SDL_RenderClear(renderer);
                 if (fond == 0 && affiche == 3){
                     SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
                 }
@@ -376,14 +376,13 @@ int main(int argc, char *argv[]){
                 
                 const Uint8 *state = SDL_GetKeyboardState(NULL);
                 if (state[SDL_SCANCODE_RIGHT]) {
-                    xpos_map += 20;
-                    printf("je rentre dans ce if\n");
+                    xpos_map += 30;
                 }
                 SDL_Rect map_src = {xpos_map, 0, 1500, 960};
                 SDL_RenderCopy(renderer, tex_map, &map_src, NULL);
                 SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
                 SDL_RenderPresent(renderer);
-                SDL_Delay(100); 
+                SDL_Delay(150); 
             }
             dst_perso.y = 960-350;
             jump_status = 0;
@@ -397,7 +396,6 @@ int main(int argc, char *argv[]){
     free(List_x_jump_avant);
     free(List_y_jump_avant);
 
-    printf("xpos map = %d\n", xpos_map);
 
 Quit :
     SDL_FreeSurface(nb_map_surface);
