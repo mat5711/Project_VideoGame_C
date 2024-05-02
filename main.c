@@ -167,8 +167,10 @@ int main(int argc, char *argv[]){
     int test = 0;
 
 
+
     while (running) {  //boucle d'evenement
         while (SDL_PollEvent(&event) != 0) {  //recupere les evenements
+
             collision_mur_gauche = false;
             for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-47; y++) {
                 int x = dst_perso.x +xpos_map+50;  // x coordinate of the left side
@@ -437,6 +439,13 @@ int main(int argc, char *argv[]){
                 y = List_y_jump_arriere[j];
             }
 
+            //if (fond == 0 && affiche == 3){
+                //SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
+            //}
+            //if (fond == 1 && affiche == 3){
+            //    SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
+            //}
+
             SDL_Rect src_perso = {x, y, 100, 100};
             if (j==0){
                 //dst_perso.y = 960-350;
@@ -446,38 +455,30 @@ int main(int argc, char *argv[]){
             else if (j==1){
                 dst_perso.y = 860-350;
                 //dst_perso.y -= 100;
-                                printf("dst_perso.y = %d j = %d\n", dst_perso.y,j);
-
+                printf("dst_perso.y = %d\n", dst_perso.y);
             }
             else if (j==2){
                 dst_perso.y = 800-350;
-                //dst_perso.y -=60;
-                                printf("dst_perso.y = %d j = %d\n", dst_perso.y,j);
-
+                //dst_perso.y -= 60;
             }
             else if (j==3){
                 dst_perso.y = 760-350;
-                //dst_perso.y -= 40;
-                                printf("dst_perso.y = %d j = %d\n", dst_perso.y,j);
-
+                //dst_perso.y -= 100;
             }
             else if (j==4){
                 dst_perso.y = 860-350;
                 //dst_perso.y += 100;
-                                printf("dst_perso.y = %d j = %d\n", dst_perso.y,j);
 
             }
             else if (j==5){
                 dst_perso.y = 900-350;
                 //dst_perso.y += 40;
-                                printf("dst_perso.y = %d j = %d\n", dst_perso.y,j);
-
             }
             else if (j==6){
                 dst_perso.y = 960-350;
-                //dst_perso.y += 60;
-                printf("dst_perso.y = %d j = %d\n", dst_perso.y,j);
+                //dst_perso.y += 100;
             }
+            
             //Remarque : pour le saut : Un bloc = 50 pixels. Attention, x et y correspondent au point en haut à gauche de l'image
                 
             const Uint8 *state = SDL_GetKeyboardState(NULL);
