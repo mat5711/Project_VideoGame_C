@@ -106,15 +106,16 @@ int main(int argc, char *argv[]){
     SDL_Texture* tex_button_niveau4 = load_texture(renderer, "static/PP2I_image.webp");
     SDL_Texture* tex_go_back_boutton = load_texture(renderer, "static/PP2I_image.webp");
 
-    SDL_Surface* nb_map_surface = IMG_Load("static/Niveaux/niveau_test.png");
+    SDL_Surface* nb_map_surface = NULL;
+    nb_map_surface = IMG_Load("static/Niveaux/niveau_test.png");
     SDL_Texture* tex_map = SDL_CreateTextureFromSurface(renderer, nb_map_surface);
     Uint32* pixels = (Uint32*)nb_map_surface->pixels;
+    
 
 
     
 
     int xpos_map = 200;
-    SDL_Rect map_src = {xpos_map, 0, 1500, 960};
 
     SDL_Surface* tmp = IMG_Load("static/Personnages/base.png");
     SDL_Texture* perso_texture = SDL_CreateTextureFromSurface(renderer, tmp);
@@ -158,6 +159,8 @@ int main(int argc, char *argv[]){
 
     bool collision_mur_gauche = false;
     bool collision_mur_droit = false;
+    bool collision_sol = false;
+
 
 
     const Uint8 *state = SDL_GetKeyboardState(NULL);
@@ -186,6 +189,16 @@ int main(int argc, char *argv[]){
                 SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);
                 if (r==1 && g==1 && b==1){
                     collision_mur_droit = true;
+                }
+            collision_sol = false;
+            for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) {
+                int y = dst_perso.y + dst_perso.h-45;  // y coordinate of the top side
+                Uint32 pixel = pixels[y * nb_map_surface->w + x];
+                Uint8 r, g, b;
+                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);
+                if (r==1 && g==1 && b==1){
+                    collision_sol = true;
+                }            
                 }
                 
             }
@@ -247,7 +260,9 @@ int main(int argc, char *argv[]){
                         }*/
                         break;
                     case SDLK_SPACE: // Barre d'espace
+                    if (collision_sol){
                         jump_status = 1;
+                        }
                         if (mouvement_arriere == 0){ // saut avant
                             //jump_status = 1;
                             jump_avant_arriere = 1;
@@ -370,17 +385,7 @@ int main(int argc, char *argv[]){
         }
     
         }
-        bool collision_sol = false;
-            for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) {
-                int y = dst_perso.y + dst_perso.h-45;  // y coordinate of the top side
-                Uint32 pixel = pixels[y * nb_map_surface->w + x];
-                Uint8 r, g, b;
-                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);
-                if (r==1 && g==1 && b==1){
-                    collision_sol = true;
-                }            
-                }
-        printf("collision_sol = %d\n", collision_sol);
+        
         
         //gerer deplacement du perso 
         if (affiche == 3 && !jump_status && collision_sol){
@@ -391,12 +396,13 @@ int main(int argc, char *argv[]){
             //le perso est devant le carré rouge, car on a d'abord fait SDL_RenderFillRect, puis SDL_RenderCopy
         }
 
-        if (!collision_sol && dst_perso.y < 740){
-            dst_perso.y += 10;
-            SDL_Rect src_perso = {x, y, 100, 100};
-            SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
-            printf("dst_perso.y = %d\n", dst_perso.y);
-        }
+        //if (!collision_sol && dst_perso.y < 740){
+        //    dst_perso.y += 20;
+        //    SDL_Rect src_perso = {x, y, 100, 100};
+        //    SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
+        //}
+
+        
 
 
             
@@ -433,29 +439,48 @@ int main(int argc, char *argv[]){
 
             SDL_Rect src_perso = {x, y, 100, 100};
             if (j==0){
-                dst_perso.y = 960-350;
+                //dst_perso.y = 960-350;
+                                printf("dst_perso.y = %d j = %d\n", dst_perso.y,j);
+
             }
             else if (j==1){
                 dst_perso.y = 860-350;
+                //dst_perso.y -= 100;
+                                printf("dst_perso.y = %d j = %d\n", dst_perso.y,j);
+
             }
             else if (j==2){
                 dst_perso.y = 800-350;
+                //dst_perso.y -=60;
+                                printf("dst_perso.y = %d j = %d\n", dst_perso.y,j);
+
             }
             else if (j==3){
                 dst_perso.y = 760-350;
+                //dst_perso.y -= 40;
+                                printf("dst_perso.y = %d j = %d\n", dst_perso.y,j);
+
             }
             else if (j==4){
                 dst_perso.y = 860-350;
+                //dst_perso.y += 100;
+                                printf("dst_perso.y = %d j = %d\n", dst_perso.y,j);
+
             }
             else if (j==5){
                 dst_perso.y = 900-350;
+                //dst_perso.y += 40;
+                                printf("dst_perso.y = %d j = %d\n", dst_perso.y,j);
+
             }
             else if (j==6){
                 dst_perso.y = 960-350;
+                //dst_perso.y += 60;
+                printf("dst_perso.y = %d j = %d\n", dst_perso.y,j);
             }
             //Remarque : pour le saut : Un bloc = 50 pixels. Attention, x et y correspondent au point en haut à gauche de l'image
                 
-            //const Uint8 *state = SDL_GetKeyboardState(NULL);
+            const Uint8 *state = SDL_GetKeyboardState(NULL);
             if (state[SDL_SCANCODE_RIGHT]) { //la touche droite est appuyée pendant le saut
                 xpos_map += 30;
                 jump_avant_arriere = 1;
@@ -464,10 +489,7 @@ int main(int argc, char *argv[]){
                 xpos_map -= 30;
                 jump_avant_arriere = 2;
             }
-
             SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
-
-            dst_perso.y = 960-350;
             j++;
             
             if (j == 7){
@@ -491,6 +513,8 @@ int main(int argc, char *argv[]){
                 }
                 j = 0;
                 jump_avant_arriere = 0;
+                            
+
             }
         }
 
@@ -501,6 +525,7 @@ int main(int argc, char *argv[]){
         SDL_RenderPresent(renderer);
         SDL_Delay(80);
         if (dst_perso.y == 740){ // si le perso meurt de chute 
+            SDL_RenderClear(renderer);
             affiche = 1; // renvoie sur le choix du niveaux 
             xpos_map = 20; //remet la position du perso intial en x
             dst_perso.y = 960-350; //remet la position du perso intial en y 
@@ -517,10 +542,10 @@ int main(int argc, char *argv[]){
     free(List_x_jump_arriere);
     free(List_y_jump_arriere);
 
-    printf("xpos map = %d\n", xpos_map);
-
 Quit :
-    SDL_FreeSurface(nb_map_surface);
+    if (nb_map_surface){
+        SDL_FreeSurface(nb_map_surface);
+    }
     if (window != NULL){
         SDL_DestroyWindow(window);
     }
