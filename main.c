@@ -273,15 +273,15 @@ int main(int argc, char *argv[]){
                         break;
                     case SDLK_SPACE: // Barre d'espace
                         if (collision_sol == true ){
-                        jump_status = 1;
-                        if (mouvement_arriere == 0){ // saut avant
-                            //jump_status = 1;
-                            jump_avant_arriere = 1;
-                        }
-                        else { // saut arrière
-                            //jump_status = 1;
-                            jump_avant_arriere = 2;
-                        }
+                            jump_status = 1;
+                            if (mouvement_arriere == 0){ // saut avant
+                                //jump_status = 1;
+                                jump_avant_arriere = 1;
+                            }
+                            else { // saut arrière
+                                //jump_status = 1;
+                                jump_avant_arriere = 2;
+                            }
                         }
                         break;
                     case SDLK_a: //touche a
