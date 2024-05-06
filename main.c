@@ -47,9 +47,8 @@ int main(int argc, char *argv[]){
     *(List_x_jump_avant+4) = 0;
     *(List_x_jump_avant+5) = 0;
     *(List_x_jump_avant+6) = 0;
-    *(List_x_jump_avant+7) = 0;
+    *(List_x_jump_avant+7) = 100;
 
-    *(List_x_jump_avant+8) = 100;
     *List_y_jump_avant = 300;
     *(List_y_jump_avant+1) = 300;
     *(List_y_jump_avant+2) = 300;
@@ -58,7 +57,7 @@ int main(int argc, char *argv[]){
     *(List_y_jump_avant+5) = 400;
     *(List_y_jump_avant+6) = 400;
     *(List_y_jump_avant+7) = 400;
-    *(List_y_jump_avant+8) = 400;
+
 
 
     int *List_x_jump_arriere = NULL;
@@ -72,8 +71,7 @@ int main(int argc, char *argv[]){
     *(List_x_jump_arriere+4) = 400;
     *(List_x_jump_arriere+5) = 400;
     *(List_x_jump_arriere+6) = 400;
-    *(List_x_jump_arriere+7) = 400;
-    *(List_x_jump_arriere+8) = 0;
+    *(List_x_jump_arriere+7) = 0;
     *List_y_jump_arriere = 400;
     *(List_y_jump_arriere+1) = 400;
     *(List_y_jump_arriere+2) = 400;
@@ -81,8 +79,7 @@ int main(int argc, char *argv[]){
     *(List_y_jump_arriere+4) = 400;
     *(List_y_jump_arriere+5) = 400;
     *(List_y_jump_arriere+6) = 400;
-    *(List_y_jump_arriere+7) = 400;
-    *(List_y_jump_arriere+8) = 500;
+    *(List_y_jump_arriere+7) = 500;
     int jump_status = 0;
     int j = 0;
     int jump_avant_arriere = 0; //vaut 1 si le saut est vers l'avant et 2 si le saut est en arriere
@@ -438,16 +435,6 @@ int main(int argc, char *argv[]){
        
         if (!collision_sol && !jump_status){
             dst_perso.y += 5;
-            if (jump_avant_arriere==1){
-                x = 0;
-                y = 0;
-            }
-            else if (jump_avant_arriere==2){
-                x = 400;
-                y = 100;
-            }
-            SDL_Rect src_perso = {x, y, 100, 100};
-            SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
 
         }
 
@@ -466,6 +453,7 @@ int main(int argc, char *argv[]){
 
 
             SDL_Rect src_perso = {x, y, 100, 100};
+            printf("j = %d\n", j);
             if (j==1){
                 dst_perso.y -= 50;
             }
@@ -513,10 +501,7 @@ int main(int argc, char *argv[]){
                 dst_perso.y += 50;
                 }
             }
-            else if (j==8){
-                dst_perso.y += 50;
 
-            }
             
             
             //Remarque : pour le saut : Un bloc = 50 pixels. Attention, x et y correspondent au point en haut à gauche de l'image
@@ -534,6 +519,7 @@ int main(int argc, char *argv[]){
             SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
 
             j++;
+
             
             if (j == 9){
                 jump_status = 0;
