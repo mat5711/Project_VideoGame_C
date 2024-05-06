@@ -80,9 +80,47 @@ int main(int argc, char *argv[]){
     *(List_y_jump_arriere+5) = 400;
     *(List_y_jump_arriere+6) = 400;
     *(List_y_jump_arriere+7) = 500;
-    int jump_status = 0;
+    int jump_status = 0; // vaut 1 si le perso saute
     int j = 0;
     int jump_avant_arriere = 0; //vaut 1 si le saut est vers l'avant et 2 si le saut est en arriere
+
+    int attaque_status = 0; //vaut 1 si le perso attaque
+    int attaque_avant_arriere = 0; //vaut 1 si l'attaque est vers l'avant et 2 si l'attaque est en arriere
+    int attaque = 0;
+    int *List_x_attaque_avant = NULL;
+    int *List_x_attaque_arriere = NULL;
+    int *List_y_attaque_avant = NULL;
+    int *List_y_attaque_arriere = NULL;
+    List_x_attaque_avant = (int*)malloc(6*sizeof(int));
+    List_y_attaque_avant = (int*)malloc(6*sizeof(int));
+    List_x_attaque_arriere = (int*)malloc(6*sizeof(int));
+    List_y_attaque_arriere = (int*)malloc(6*sizeof(int));
+
+    *List_x_attaque_avant = 100;
+    *(List_x_attaque_avant+1) = 200;
+    *(List_x_attaque_avant+2) = 300;
+    *(List_x_attaque_avant+3) = 400;
+    *(List_x_attaque_avant+4) = 0;
+    *(List_x_attaque_avant+5) = 100;
+    *List_y_attaque_avant = 500;
+    *(List_y_attaque_avant+1) = 500;
+    *(List_y_attaque_avant+2) = 500;
+    *(List_y_attaque_avant+3) = 500;
+    *(List_y_attaque_avant+4) = 600;
+    *(List_y_attaque_avant+5) = 600;
+
+    *List_x_attaque_arriere = 200;
+    *(List_x_attaque_arriere+1) = 300;
+    *(List_x_attaque_arriere+2) = 400;
+    *(List_x_attaque_arriere+3) = 0;
+    *(List_x_attaque_arriere+4) = 100;
+    *(List_x_attaque_arriere+5) = 200;
+    *List_y_attaque_arriere = 600;
+    *(List_y_attaque_arriere+1) = 600;
+    *(List_y_attaque_arriere+2) = 600;
+    *(List_y_attaque_arriere+3) = 700;
+    *(List_y_attaque_arriere+4) = 700;
+    *(List_y_attaque_arriere+5) = 700;
 
     int affiche = 3; //variable permettant de on se trouve a sur quel page 0 = menu|1 = choix du niveau|2=jeu|3=fiche technique 
     int fond = 0; //variable permettant de savoir si on est sur le fond de la page 0 = plage | 1 = bar
@@ -277,11 +315,9 @@ int main(int argc, char *argv[]){
                         if (collision_sol == true ){
                             jump_status = 1;
                             if (mouvement_arriere == 0){ // saut avant
-                                //jump_status = 1;
                                 jump_avant_arriere = 1;
                             }
                             else { // saut arrière
-                                //jump_status = 1;
                                 jump_avant_arriere = 2;
                             }
                         }
@@ -301,6 +337,15 @@ int main(int argc, char *argv[]){
                     case SDLK_r: //touche r
                         perso=4;
                         perso_texture = perso_texture_thomas;
+                        break;
+                    case SDLK_x: //touche x
+                        attaque_status = 1;
+                        if (mouvement_arriere == 0){
+                            attaque_avant_arriere = 1;
+                        }
+                        else {
+                            attaque_avant_arriere = 2;
+                        }
                         break;
                 }    
             }
@@ -497,7 +542,7 @@ int main(int argc, char *argv[]){
         }
         
         //gerer deplacement du perso 
-        if (affiche == 3 && !jump_status ){
+        if (affiche == 3 && !jump_status && !attaque_status ){
 
             //Ajoute l'image du perso (qu'on a MIS DANS NOTRE TEXTURE) au renderer
             SDL_Rect src_perso = {x, y, 100, 100}; // par rapport à notre image, ici on dit qu'il part des coordonnées (x,y) et qu'il prend 100 pixels en largeur et 100 pixels en hauteur (c'est par rapport à la taille de l'image totale)
@@ -512,7 +557,7 @@ int main(int argc, char *argv[]){
 
         }
 
-        if (jump_status == 1){
+        if (jump_status == 1){ //gère le saut
 
             test = 0;
 
@@ -603,9 +648,6 @@ int main(int argc, char *argv[]){
             }
 
             SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
-
-            j++;
-
             
             if (j == 9 || j==8){
                 jump_status = 0;
@@ -629,7 +671,39 @@ int main(int argc, char *argv[]){
                 j = 0;
                 jump_avant_arriere = 0;
             }
+
+            j++;
+        } // fin if du saut
+
+
+        if (attaque_status == 1){
+            if (attaque_avant_arriere == 1){
+                x = List_x_attaque_avant[attaque];
+                y = List_y_attaque_avant[attaque];
+            }
+            else if (attaque_avant_arriere == 2){
+                x = List_x_attaque_arriere[attaque];
+                y = List_y_attaque_arriere[attaque];
+            }
+            SDL_Rect src_perso = {x, y, 100, 100};
+            SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso); 
+
+            if (attaque == 5){
+                if (attaque_avant_arriere == 1){
+                    x = 0;
+                    y = 0;
+                }
+                else if (attaque_avant_arriere == 2){
+                    x = 400;
+                    y = 100;
+                }
+                attaque_status = 0;
+                attaque = 0;
+                attaque_avant_arriere = 0;
+            }
+            attaque++;
         }
+
 
         // Mettre à jour l'affichage
         SDL_RenderPresent(renderer);
@@ -645,7 +719,10 @@ int main(int argc, char *argv[]){
     free(List_y_jump_avant);
     free(List_x_jump_arriere);
     free(List_y_jump_arriere);
-
+    free(List_x_attaque_avant);
+    free(List_y_attaque_avant);
+    free(List_x_attaque_arriere);
+    free(List_y_attaque_arriere);
 
 Quit :
     SDL_FreeSurface(nb_map_surface);
