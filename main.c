@@ -113,7 +113,7 @@ int main(int argc, char *argv[]){
     SDL_Texture* tex_button_niveau4 = load_texture(renderer, "static/PP2I_image.webp");
     SDL_Texture* tex_go_back_boutton = load_texture(renderer, "static/PP2I_image.webp");
 
-    SDL_Surface* nb_map_surface = IMG_Load("static/Niveaux/niveau_test.png");
+    SDL_Surface* nb_map_surface = IMG_Load("static/Niveaux/niveau1.png");
     SDL_Texture* tex_map = SDL_CreateTextureFromSurface(renderer, nb_map_surface);
     Uint32* pixels = (Uint32*)nb_map_surface->pixels;
 
@@ -170,6 +170,8 @@ int main(int argc, char *argv[]){
     const Uint8 *state = SDL_GetKeyboardState(NULL);
     int test = 0;
 
+    bool collision_pic = false;
+
 
 
     while (running) {  //boucle d'evenement
@@ -196,12 +198,14 @@ int main(int argc, char *argv[]){
                 if (r==1 && g==1 && b==1){
                     collision_mur_droit = true;
                 }
-                
+                //printf("r, g, b = %d %d %d\n", r,g,b);
             }
+            //printf("collision_mur_droit = %d\n", collision_mur_droit);
+            
 
             bool collision_sol = false;
             for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) {
-                int y = dst_perso.y + dst_perso.h;  // y coordinate of the top side
+                int y = dst_perso.y + dst_perso.h-45;  // y coordinate of the top side
                 Uint32 pixel = pixels[y * nb_map_surface->w + x];
                 Uint8 r, g, b;
                 SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);
@@ -358,7 +362,46 @@ int main(int argc, char *argv[]){
 
 
 
+
         if (affiche == 3){
+
+            //meurt si il y a des pics 
+            for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-47; y++) {
+                int x = dst_perso.x +xpos_map+50;  // x coordinate of the left side
+                Uint32 pixel = pixels[y * nb_map_surface->w + x];
+
+                Uint8 r, g, b;
+                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);
+                if (r == 1 && g == 1 && b == 255) { // Vérifie si le pixel est bleu
+                collision_pic = true;
+                }     
+            }
+            for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-46; y++) {
+                int x = dst_perso.x + dst_perso.w +xpos_map-50;  // x coordinate of the left side
+                Uint32 pixel = pixels[y * nb_map_surface->w + x];
+
+                Uint8 r, g, b;
+                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);
+                if (r == 1 && g == 1 && b == 255) { // Vérifie si le pixel est bleu
+                collision_pic = true;
+                } 
+                
+            }
+
+            for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) {
+                int y = dst_perso.y + dst_perso.h-40;  // y coordinate of the top side
+                Uint32 pixel = pixels[y * nb_map_surface->w + x];
+                Uint8 r, g, b;
+                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);
+                if (r == 1 && g == 1 && b == 255) { // Vérifie si le pixel est bleu
+                collision_pic = true;
+                }           
+            }
+            printf("j=%d\n", j);
+
+            if (collision_pic){
+                running = 0;
+            }
 
             //Créatkion du mob
             Mob mob1 = {0, 200, texture_mob1}; //sprit et position du mob
@@ -393,7 +436,7 @@ int main(int argc, char *argv[]){
         }
     
         }
-         bool collision_sol = false;
+        bool collision_sol = false;
         for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) {
             int y = dst_perso.y + dst_perso.h-40;  // y coordinate of the top side
             Uint32 pixel = pixels[y * nb_map_surface->w + x];
@@ -403,38 +446,34 @@ int main(int argc, char *argv[]){
                 collision_sol = true;
             }            
         }
+        bool collision_plafond = false;
+        for (int x = dst_perso.x+xpos_map+70; x < dst_perso.x + dst_perso.w+xpos_map-70; x++) {
+            int y = dst_perso.y+50;  // y coordinate of the top side
+            Uint32 pixel = pixels[y * nb_map_surface->w + x];
+            Uint8 r, g, b;
+            SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);
+            if (r==1 && g==1 && b==1){
+                collision_plafond = true;
+            }            
+            }
+        if (collision_plafond){
+            jump_status = 0;
+            j = 0;
+        }
         
         //gerer deplacement du perso 
-        if (affiche == 3 && !jump_status && collision_sol){
+        if (affiche == 3 && !jump_status){
 
             //Ajoute l'image du perso (qu'on a MIS DANS NOTRE TEXTURE) au renderer
             SDL_Rect src_perso = {x, y, 100, 100}; // par rapport à notre image, ici on dit qu'il part des coordonnées (x,y) et qu'il prend 100 pixels en largeur et 100 pixels en hauteur (c'est par rapport à la taille de l'image totale)
             SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso); // on copie notre texture dans le renderer, en prenant en compte les coordonnées de src et dst
             //le perso est devant le carré rouge, car on a d'abord fait SDL_RenderFillRect, puis SDL_RenderCopy
             
-
-            //recupere les coordonées du pixel qui est en bas du perso 
-
-
-            //gere les collisions avec le plafond doit empecher le perso de passer au dessus du plafond
-            //bool collision_plafond = false;
-            //for (int x = dst_perso.x+xpos_map; x < dst_perso.x + dst_perso.w+xpos_map; x++) {
-            //    int y = dst_perso.y;  // y coordinate of the top side
-            //    Uint32 pixel = pixels[y * nb_map_surface->w + x];
-
-            //    Uint8 r, g, b;
-            //    SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);
-
-            //    if (r==1 && g==1 && b==1){
-            //        collision_plafond = true;
-            //    }            
-            //    }
-            //    printf("collision_plafond = %d\n", collision_plafond);
         }
 
        
         if (!collision_sol && !jump_status){
-            dst_perso.y += 5;
+            dst_perso.y += 50;
 
         }
 
@@ -453,7 +492,6 @@ int main(int argc, char *argv[]){
 
 
             SDL_Rect src_perso = {x, y, 100, 100};
-            printf("j = %d\n", j);
             if (j==1){
                 dst_perso.y -= 50;
             }
