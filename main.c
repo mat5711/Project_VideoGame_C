@@ -196,9 +196,9 @@ int main(int argc, char *argv[]){
     SDL_Event event; 
     int running = 1 ;
 
-    int mouvement_avant = 1; //ATTENTION : commence à 1 pour que le sprite soit à l'arrêt au lancement du jeu
-    int x = 0; // Position en x du sprite
-    int y = 0; // Position en y du sprite
+    int mouvement_avant = 0;
+    int x = 0; // Position en x du sprite, vaut 0 de base pour afficher la première sprite au début du jeu
+    int y = 0; // Position en y du sprite, vaut 0 de base pour afficher la première sprite au début du jeu
     int mouvement_arriere = 0;
 
     bool collision_mur_gauche = false; //vaut true si le perso touche un mur
@@ -261,11 +261,13 @@ int main(int argc, char *argv[]){
                 switch (event.key.keysym.sym) {
                     case SDLK_LEFT:
                         mouvement_arriere = 3;
+                        //mouvement_avant = 3;
                         x = 400;
                         y = 100;
                         break;
                     case SDLK_RIGHT:
                         mouvement_avant = 3;
+                        //mouvement_arriere = 3;
                         x = 0;
                         y = 0;
                         break;
@@ -284,7 +286,10 @@ int main(int argc, char *argv[]){
                         if (collision_mur_gauche == false){
                             xpos_map -= 10;
                         }
-                        if (mouvement_arriere % 9 == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
+                        if (mouvement_arriere == 0){
+                            mouvement_arriere = 3;
+                        }
+                        else if (mouvement_arriere % 9 == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
                             mouvement_arriere = mouvement_arriere + 1;
                         }
                         mouvement_arriere = mouvement_arriere + 1;
@@ -296,7 +301,10 @@ int main(int argc, char *argv[]){
                         if (collision_mur_droit == false){
                             xpos_map += 10;
                         }
-                        if (mouvement_avant % 9 == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
+                        if (mouvement_avant == 0){
+                            mouvement_avant = 3;
+                        }
+                        else if (mouvement_avant % 9 == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
                             mouvement_avant = mouvement_avant + 1;
                         }
                         mouvement_avant = mouvement_avant + 1;
@@ -384,11 +392,6 @@ int main(int argc, char *argv[]){
         SDL_RenderClear(renderer);
 
 
-
-        if (event.type == SDL_KEYUP) {
-            mouvement_arriere = 0;
-            mouvement_avant = 0;    
-        }
 
         if (affiche == 0){
             SDL_RenderCopy(renderer, tex_image_jeu, NULL, &name_dst);
