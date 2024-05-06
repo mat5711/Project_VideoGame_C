@@ -163,14 +163,18 @@ int main(int argc, char *argv[]){
     int y = 0; // Position en y du sprite
     int mouvement_arriere = 0;
 
-    bool collision_mur_gauche = false;
-    bool collision_mur_droit = false;
+    bool collision_mur_gauche = false; //vaut true si le perso touche un mur
+    bool collision_mur_droit = false; //vaut true si le perso touche un mur
 
 
     const Uint8 *state = SDL_GetKeyboardState(NULL);
     int test = 0;
 
-    bool collision_pic = false;
+    bool collision_pic = false; //vaut true si le perso touche un pic
+    bool collision_plafond = false; //vaut true si le perso touche le plafond
+    bool collision_sol = true; //vaut true si le perso touche le sol
+
+    int perso ; //variable permettant de savoir quel perso est selectionné 1 = mathieu | 2 = ingrid | 3 = manu | 4 = thomas
 
 
 
@@ -178,37 +182,35 @@ int main(int argc, char *argv[]){
         while (SDL_PollEvent(&event) != 0) {  //recupere les evenements
 
             collision_mur_gauche = false;
-            for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-47; y++) {
-                int x = dst_perso.x +xpos_map+50;  // x coordinate of the left side
-                Uint32 pixel = pixels[y * nb_map_surface->w + x];
+            for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-46; y++) { //parcours les pixels de la hitbox du perso en y
+                int x = dst_perso.x +xpos_map+50;  // coordonnée x du coté gauche de la hitbox
+                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
 
                 Uint8 r, g, b;
-                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);
+                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //recupere les valeurs r,g,b du pixel
                 if (r==1 && g==1 && b==1){
                     collision_mur_gauche = true;
                 }    
             }
             collision_mur_droit = false;
-            for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-46; y++) {
-                int x = dst_perso.x + dst_perso.w +xpos_map-50;  // x coordinate of the left side
-                Uint32 pixel = pixels[y * nb_map_surface->w + x];
+            for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-46; y++) { //parcours les pixels de la hitbox du perso en y
+                int x = dst_perso.x + dst_perso.w +xpos_map-50;  // coordonnée x du coté droit de la hitbox
+                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
 
                 Uint8 r, g, b;
-                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);
+                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //recupere les valeurs r,g,b du pixel
                 if (r==1 && g==1 && b==1){
-                    collision_mur_droit = true;
+                    collision_mur_droit = true; 
                 }
                 //printf("r, g, b = %d %d %d\n", r,g,b);
             }
-            //printf("collision_mur_droit = %d\n", collision_mur_droit);
             
-
-            bool collision_sol = false;
-            for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) {
-                int y = dst_perso.y + dst_perso.h-45;  // y coordinate of the top side
-                Uint32 pixel = pixels[y * nb_map_surface->w + x];
+            collision_sol = true;
+            for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
+                int y = dst_perso.y + dst_perso.h-47;  // y coordinate of the top side
+                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
                 Uint8 r, g, b;
-                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);
+                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //recupere les valeurs r,g,b du pixel
                 if (r==1 && g==1 && b==1){
                     collision_sol = true;
                 }            
@@ -285,15 +287,19 @@ int main(int argc, char *argv[]){
                         }
                         break;
                     case SDLK_a: //touche a
+                        perso=1;
                         perso_texture = perso_texture_mathieu;
                         break;
                     case SDLK_z: //touche z
+                        perso=2;
                         perso_texture = perso_texture_ingrid;
                         break;
                     case SDLK_e: //touche e
+                        perso=3;
                         perso_texture = perso_texture_manu;
                         break;
                     case SDLK_r: //touche r
+                        perso=4;
                         perso_texture = perso_texture_thomas;
                         break;
                 }    
@@ -354,7 +360,9 @@ int main(int argc, char *argv[]){
             }
         if (fond == 0 && affiche == 3){
             SDL_Rect map_src = {xpos_map, 0, 1500, 960};
+            SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
             SDL_RenderCopy(renderer, tex_map, &map_src, NULL);
+            
         }
         if (fond == 1 && affiche == 3){
             SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
@@ -365,39 +373,66 @@ int main(int argc, char *argv[]){
 
         if (affiche == 3){
 
-            //meurt si il y a des pics 
-            for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-47; y++) {
-                int x = dst_perso.x +xpos_map+50;  // x coordinate of the left side
-                Uint32 pixel = pixels[y * nb_map_surface->w + x];
+            //meurt si il y a des pics a droite
+            for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-47; y++) { //parcours les pixels de la hitbox du perso en y
+                int x = dst_perso.x +xpos_map+50;  // coordonnée x du coté gauche de la hitbox
+                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
 
                 Uint8 r, g, b;
-                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);
-                if (r == 1 && g == 1 && b == 255) { // Vérifie si le pixel est bleu
-                collision_pic = true;
-                }     
+                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //recupere les valeurs r,g,b du pixel
+                if (r == 100 && g == 193 && b ==73 && perso == 1) { // Vérifie si le pixel est bleu
+                    printf("collision pic vert\n");
+                }
+                else if (r == 198 && g == 80 && b ==68 && perso == 3){
+                    printf("collision pic rouge\n");
+                }
+                else if (r == 193 && g == 171 && b == 73 && perso == 4){
+                    printf("collision pic jaune\n");
+                }
+                else if (r == 62 && g == 62 && b == 204&& perso == 2){
+                    printf("collision pic bleu\n");
+                }       
             }
-            for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-46; y++) {
+            //meurt si il y a des pics a gauche
+            for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-46; y++) { //parcours les pixels de la hitbox du perso en y
                 int x = dst_perso.x + dst_perso.w +xpos_map-50;  // x coordinate of the left side
-                Uint32 pixel = pixels[y * nb_map_surface->w + x];
+                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
 
-                Uint8 r, g, b;
-                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);
-                if (r == 1 && g == 1 && b == 255) { // Vérifie si le pixel est bleu
-                collision_pic = true;
-                } 
+                Uint8 r, g, b; //récupère les valeurs r,g,b du pixel
+                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //récupère les valeurs r,g,b du pixel
+                if (r == 100 && g == 193 && b ==73 && perso == 1) { // Vérifie si le pixel est bleu
+                    printf("collision pic vert\n");
+                }
+                else if (r == 198 && g == 80 && b ==68 && perso == 3){
+                    printf("collision pic rouge\n");
+                }
+                else if (r == 193 && g == 171 && b == 73 && perso == 4){
+                    printf("collision pic jaune\n");
+                }
+                else if (r == 62 && g == 62 && b == 204&& perso == 2){
+                    printf("collision pic bleu\n");
+                }    
                 
             }
-
-            for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) {
+            //meurt si il y a des pics a droite
+            for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
                 int y = dst_perso.y + dst_perso.h-40;  // y coordinate of the top side
-                Uint32 pixel = pixels[y * nb_map_surface->w + x];
+                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
                 Uint8 r, g, b;
-                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);
-                if (r == 1 && g == 1 && b == 255) { // Vérifie si le pixel est bleu
-                collision_pic = true;
-                }           
+                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //recupere les valeurs r,g,b du pixel
+                if (r == 100 && g == 193 && b ==73 && perso == 1) { // Vérifie si le pixel est bleu
+                    printf("collision pic vert\n");
+                }
+                else if (r == 198 && g == 80 && b ==68 && perso == 3){
+                    printf("collision pic rouge\n");
+                }
+                else if (r == 193 && g == 171 && b == 73 && perso == 4){
+                    printf("collision pic jaune\n");
+                }
+                else if (r == 62 && g == 62 && b == 204&& perso == 2){
+                    printf("collision pic bleu\n");
+                }            
             }
-            printf("j=%d\n", j);
 
             if (collision_pic){
                 running = 0;
@@ -407,7 +442,7 @@ int main(int argc, char *argv[]){
             Mob mob1 = {0, 200, texture_mob1}; //sprit et position du mob
             //gere le deplacement du mob
             if (direction_mob1) {
-                mob1Rect.x += speed_mob1;
+                mob1Rect.x += speed_mob1; //position du mob
                 if (mob1Rect.x >= 1500) {// coordonnée ou le mob change de direction
                     direction_mob1 = false;
                     i=0;
@@ -436,33 +471,33 @@ int main(int argc, char *argv[]){
         }
     
         }
-        bool collision_sol = false;
-        for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) {
-            int y = dst_perso.y + dst_perso.h-40;  // y coordinate of the top side
-            Uint32 pixel = pixels[y * nb_map_surface->w + x];
+        collision_sol = false;
+        for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
+            int y = dst_perso.y + dst_perso.h-46;  // y coordinate of the top side
+            Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
             Uint8 r, g, b;
-            SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);
+            SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);  //recupere les valeurs r,g,b du pixel
             if (r==1 && g==1 && b==1){
                 collision_sol = true;
             }            
         }
-        bool collision_plafond = false;
-        for (int x = dst_perso.x+xpos_map+70; x < dst_perso.x + dst_perso.w+xpos_map-70; x++) {
+        collision_plafond = false;
+        for (int x = dst_perso.x+xpos_map+70; x < dst_perso.x + dst_perso.w+xpos_map-70; x++) { //parcours les pixels de la hitbox du perso en x
             int y = dst_perso.y+50;  // y coordinate of the top side
-            Uint32 pixel = pixels[y * nb_map_surface->w + x];
+            Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
             Uint8 r, g, b;
-            SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);
+            SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //recupere les valeurs r,g,b du pixel
             if (r==1 && g==1 && b==1){
                 collision_plafond = true;
             }            
             }
-        if (collision_plafond){
+        if (collision_plafond){ //si le perso touche le plafond il tombe
             jump_status = 0;
             j = 0;
         }
         
         //gerer deplacement du perso 
-        if (affiche == 3 && !jump_status){
+        if (affiche == 3 && !jump_status ){
 
             //Ajoute l'image du perso (qu'on a MIS DANS NOTRE TEXTURE) au renderer
             SDL_Rect src_perso = {x, y, 100, 100}; // par rapport à notre image, ici on dit qu'il part des coordonnées (x,y) et qu'il prend 100 pixels en largeur et 100 pixels en hauteur (c'est par rapport à la taille de l'image totale)
@@ -472,8 +507,8 @@ int main(int argc, char *argv[]){
         }
 
        
-        if (!collision_sol && !jump_status){
-            dst_perso.y += 50;
+        if (!collision_sol && !jump_status){ //si le perso n'est pas sur le sol et qu'il ne saute pas il tombe
+            dst_perso.y += 50; //tombe de 50 pixels
 
         }
 
@@ -494,22 +529,29 @@ int main(int argc, char *argv[]){
             SDL_Rect src_perso = {x, y, 100, 100};
             if (j==1){
                 dst_perso.y -= 50;
+                printf("collision droite = %d\n", collision_mur_droit);
             }
             else if (j==2){
                 dst_perso.y -= 50;
+                printf("collision droite = %d\n", collision_mur_droit);
 
             }
             else if (j==3){
                 dst_perso.y -= 50;
+                printf("collision droite = %d\n", collision_mur_droit);
 
             }
             else if (j==4){
                 if (collision_sol){
                     j=8;
+                                    printf("collision droite = %d\n", collision_mur_droit);
+
                 }
                 else{
                 dst_perso.y += 50;
                 }
+                                printf("collision droite = %d\n", collision_mur_droit);
+
 
             }
             else if (j==5){
@@ -519,6 +561,8 @@ int main(int argc, char *argv[]){
                 else{
                 dst_perso.y += 50;
                 }
+                                printf("collision droite = %d\n", collision_mur_droit);
+
 
 
             }
@@ -529,6 +573,8 @@ int main(int argc, char *argv[]){
                 else{
                 dst_perso.y += 50;
                 }
+                                printf("collision droite = %d\n", collision_mur_droit);
+
 
             }
             else if (j==7){
@@ -538,6 +584,8 @@ int main(int argc, char *argv[]){
                 else{
                 dst_perso.y += 50;
                 }
+                                printf("collision droite = %d\n", collision_mur_droit);
+
             }
 
             
@@ -545,11 +593,11 @@ int main(int argc, char *argv[]){
             //Remarque : pour le saut : Un bloc = 50 pixels. Attention, x et y correspondent au point en haut à gauche de l'image
                 
             //const Uint8 *state = SDL_GetKeyboardState(NULL);
-            if (state[SDL_SCANCODE_RIGHT]) { //la touche droite est appuyée pendant le saut
+            if (state[SDL_SCANCODE_RIGHT] && !collision_mur_droit) { //la touche droite est appuyée pendant le saut
                 xpos_map += 30;
                 jump_avant_arriere = 1;
             }
-            else if (state[SDL_SCANCODE_LEFT]) { //la touche gauche est appuyée pendant le saut
+            else if (state[SDL_SCANCODE_LEFT] && !collision_mur_gauche) { //la touche gauche est appuyée pendant le saut
                 xpos_map -= 30;
                 jump_avant_arriere = 2;
             }
@@ -559,7 +607,7 @@ int main(int argc, char *argv[]){
             j++;
 
             
-            if (j == 9){
+            if (j == 9 || j==8){
                 jump_status = 0;
                 if (jump_avant_arriere == 1){
                     x = 0;
