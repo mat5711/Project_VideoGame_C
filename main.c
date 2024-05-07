@@ -662,6 +662,8 @@ int main(int argc, char *argv[]){
 
             SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
             
+            j++;
+
             if (j == 9 || j==8){
                 jump_status = 0;
                 if (jump_avant_arriere == 1){
@@ -684,8 +686,6 @@ int main(int argc, char *argv[]){
                 j = 0;
                 jump_avant_arriere = 0;
             }
-
-            j++;
         } // fin if du saut
 
 
@@ -699,9 +699,21 @@ int main(int argc, char *argv[]){
                 y = List_y_attaque_arriere[attaque];
             }
             SDL_Rect src_perso = {x, y, 100, 100};
+
+            if (state[SDL_SCANCODE_RIGHT] && !collision_mur_droit) { //la touche droite est appuyée pendant l'attaque
+                xpos_map += 10;
+                attaque_avant_arriere = 1;
+            }
+            else if (state[SDL_SCANCODE_LEFT] && !collision_mur_gauche) { //la touche gauche est appuyée pendant l'attaque
+                xpos_map -= 10;
+                attaque_avant_arriere = 2;
+            }
+
             SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso); 
 
-            if (attaque == 5){
+            attaque++;
+
+            if (attaque == 6){
                 if (attaque_avant_arriere == 1){
                     x = 0;
                     y = 0;
@@ -714,7 +726,6 @@ int main(int argc, char *argv[]){
                 attaque = 0;
                 attaque_avant_arriere = 0;
             }
-            attaque++;
         }
 
 
