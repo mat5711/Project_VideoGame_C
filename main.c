@@ -188,10 +188,10 @@ int main(int argc, char *argv[]){
     SDL_Texture* texture_mob1 = SDL_CreateTextureFromSurface(renderer, img_mob);
     SDL_FreeSurface(img_mob);
     bool direction_mob1 = true; //true vas a droite en avant et false vas a gauche en arriere
-    SDL_Rect mob1Rect={1500/2-135+500, 960/2-135, 100, 100}; // hitbox du mob
+    SDL_Rect mob1Rect={1500/2-135+500, 960-350, 100, 100}; // hitbox du mob
     int sprite_x = 0; // coordonée du spirte du mobe equivalent de x pour le joueur
     int sprite_y = 0; // coordonée du spirte du mobe equivalent de y pour le joueur
-    int i = 0;  // gere la course du sprite du mob equivalent mouvement_avant pour le joueur
+    int incrementation_mob1 = 0;  // gere la course du sprite du mob equivalent mouvement_avant pour le joueur
 
 
     SDL_Event event; 
@@ -216,6 +216,7 @@ int main(int argc, char *argv[]){
     int perso ; //variable permettant de savoir quel perso est selectionné 1 = mathieu | 2 = ingrid | 3 = manu | 4 = thomas
     int mort ; //variable permettant de savoir si le perso est mort 0 = non | 1 = oui
     int nb_mort; //variable permettant de savoir combien de fois le perso est mort
+    int reload_mob = 1;
 
 
 
@@ -488,39 +489,66 @@ int main(int argc, char *argv[]){
                 }            
             }
 
-
-            //Créatkion du mob
+            if (reload_mob==1 || true){ // charge tous les mobs
+            //Création du mob
+            SDL_Surface* img_mob = IMG_Load("static/Personnages/base.png"); //charge l'image du mob
+            SDL_Texture* texture_mob1 = SDL_CreateTextureFromSurface(renderer, img_mob); //crée une texture a partir de l'image du mob
             Mob mob1 = {0, 200, texture_mob1}; //sprit et position du mob
+            SDL_FreeSurface(img_mob);
+            SDL_Rect src_mob = {sprite_x, sprite_y, 100, 100};
+            SDL_RenderCopy(renderer, mob1.texture, &src_mob, &mob1Rect);  
+            reload_mob=0; //empeche de recharger les mobs
+            }
             //gere le deplacement du mob
+            Mob mob1 = {0, 200, texture_mob1}; //sprit et position du mob
             if (direction_mob1) {
-                mob1Rect.x += speed_mob1; //position du mob
+                mob1Rect.x += speed_mob1;
                 if (mob1Rect.x >= 1500) {// coordonnée ou le mob change de direction
                     direction_mob1 = false;
-                    i=0;
+                    incrementation_mob1=0;
                 }
-                sprite_x = deplacement_en_x_avant(i);
-                sprite_y = deplacement_en_y_avant(i);
-                i++;
+                sprite_x = deplacement_en_x_avant(incrementation_mob1);
+                sprite_y = deplacement_en_y_avant(incrementation_mob1);
+                incrementation_mob1++;
                 } 
             else {
                 mob1Rect.x -= speed_mob1;
                 if (mob1Rect.x <= 200) {// coordonnée ou le mob change de direction
                     direction_mob1 = true;
-                    i=0;
+                    incrementation_mob1=0;
                 }
-                sprite_x = deplacement_en_x_arriere(i);
-                sprite_y = deplacement_en_y_arriere(i);
-                i++;
-            }        
+                sprite_x = deplacement_en_x_arriere(incrementation_mob1);
+                sprite_y = deplacement_en_y_arriere(incrementation_mob1);
+                incrementation_mob1++;
+            }
+            
+      
 
-        SDL_Rect src_mob = {sprite_x, sprite_y, 100, 100};
-        SDL_RenderCopy(renderer, mob1.texture, &src_mob, &mob1Rect);
 
         int col = collision(&dst_perso, &mob1Rect);
-        if (!col){
-            SDL_DestroyTexture(texture_mob1);    
+        //printf("attaque_avant_arriere = %d col = %d\n", attaque_avant_arriere,col);
+
+
+        if (col == 2 ){
+            if (attaque_avant_arriere==1){
+                SDL_DestroyTexture(mob1.texture);    
+            }else {
+                printf("mort\n");
         }
-    
+        }else if(col ==1){
+            if (attaque_avant_arriere==2){
+                SDL_DestroyTexture(mob1.texture);    
+            }
+            else{
+                printf("mort\n");
+            }
+        }else if (col !=0){
+            printf("mort\n");
+        }
+
+        //else if (!col){
+        //    mort = 1;
+        //}
         }
         collision_sol = false;
         for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
@@ -741,6 +769,7 @@ int main(int argc, char *argv[]){
             mort = 0;
             //refait vivre les mobs
             nb_mort+=1;
+            reload_mob=1;
         }
 
 
