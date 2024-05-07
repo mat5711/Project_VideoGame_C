@@ -413,8 +413,7 @@ int main(int argc, char *argv[]){
         if (fond == 0 && affiche == 3){
             SDL_Rect map_src = {xpos_map, 0, 1500, 960};
             SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
-            SDL_RenderCopy(renderer, tex_map, &map_src, NULL);
-            
+            SDL_RenderCopy(renderer, tex_map, &map_src, NULL); //prend seulement la partie de la map qui est dans map_src mais l'affiche sur toute notre fenêtre, car on a mis NULL pour dstrect (dernier paramètre)            
         }
         if (fond == 1 && affiche == 3){
             SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
@@ -747,7 +746,7 @@ int main(int argc, char *argv[]){
     free(List_y_attaque_avant);
     free(List_x_attaque_arriere);
     free(List_y_attaque_arriere);
-    
+
 
 
 Quit :
