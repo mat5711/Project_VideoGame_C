@@ -30,7 +30,7 @@ int deplacement_en_x_avant(int mvt){
     else if (mvt%9 == 0){
         return 300;
     }    
-    else{
+    else{ // on ne devrait jamais arriver ici normalement
         return 0;
     }
 }
@@ -64,7 +64,7 @@ int deplacement_en_y_avant(int mvt){
     else if (mvt%9 == 0){
         return 100;
     }
-    else{
+    else{ 
         return 0;
     }
 }
