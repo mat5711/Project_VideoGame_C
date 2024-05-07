@@ -7,6 +7,7 @@
 #include "main.h"
 #include "fonctions_deplacements.h"
 
+
 #define TILE_SIZE 50;
 
 int deplacement_en_x_avant(int mvt);
@@ -213,6 +214,8 @@ int main(int argc, char *argv[]){
     bool collision_sol = true; //vaut true si le perso touche le sol
 
     int perso ; //variable permettant de savoir quel perso est selectionné 1 = mathieu | 2 = ingrid | 3 = manu | 4 = thomas
+    int mort ; //variable permettant de savoir si le perso est mort 0 = non | 1 = oui
+    int nb_mort; //variable permettant de savoir combien de fois le perso est mort
 
 
 
@@ -432,16 +435,16 @@ int main(int argc, char *argv[]){
                 Uint8 r, g, b;
                 SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //recupere les valeurs r,g,b du pixel
                 if (r == 100 && g == 193 && b ==73 && perso == 1) { // Vérifie si le pixel est bleu
-                    printf("collision pic vert\n");
+                    mort = 1;
                 }
                 else if (r == 198 && g == 80 && b ==68 && perso == 3){
-                    printf("collision pic rouge\n");
+                    mort = 1;
                 }
                 else if (r == 193 && g == 171 && b == 73 && perso == 4){
-                    printf("collision pic jaune\n");
+                    mort = 1;
                 }
                 else if (r == 62 && g == 62 && b == 204&& perso == 2){
-                    printf("collision pic bleu\n");
+                    mort = 1;
                 }       
             }
             //meurt si il y a des pics a gauche
@@ -452,16 +455,16 @@ int main(int argc, char *argv[]){
                 Uint8 r, g, b; //récupère les valeurs r,g,b du pixel
                 SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //récupère les valeurs r,g,b du pixel
                 if (r == 100 && g == 193 && b ==73 && perso == 1) { // Vérifie si le pixel est bleu
-                    printf("collision pic vert\n");
+                    mort = 1;
                 }
                 else if (r == 198 && g == 80 && b ==68 && perso == 3){
-                    printf("collision pic rouge\n");
+                    mort = 1;
                 }
                 else if (r == 193 && g == 171 && b == 73 && perso == 4){
-                    printf("collision pic jaune\n");
+                    mort = 1;
                 }
                 else if (r == 62 && g == 62 && b == 204&& perso == 2){
-                    printf("collision pic bleu\n");
+                    mort = 1;
                 }    
                 
             }
@@ -472,16 +475,16 @@ int main(int argc, char *argv[]){
                 Uint8 r, g, b;
                 SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //recupere les valeurs r,g,b du pixel
                 if (r == 100 && g == 193 && b ==73 && perso == 1) { // Vérifie si le pixel est bleu
-                    printf("collision pic vert\n");
+                    mort = 1;
                 }
                 else if (r == 198 && g == 80 && b ==68 && perso == 3){
-                    printf("collision pic rouge\n");
+                    mort = 1;
                 }
                 else if (r == 193 && g == 171 && b == 73 && perso == 4){
-                    printf("collision pic jaune\n");
+                    mort = 1;
                 }
                 else if (r == 62 && g == 62 && b == 204&& perso == 2){
-                    printf("collision pic bleu\n");
+                    mort = 1;
                 }            
             }
 
@@ -725,6 +728,19 @@ int main(int argc, char *argv[]){
                 attaque = 0;
                 attaque_avant_arriere = 0;
             }
+        }
+
+        if(dst_perso.y > 760){
+            mort = 1;
+        }   
+
+        if (mort ==1){
+            affiche=0;
+            xpos_map = 200;
+            dst_perso.y = 960-350;
+            mort = 0;
+            //refait vivre les mobs
+            nb_mort+=1;
         }
 
 
