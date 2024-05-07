@@ -202,19 +202,18 @@ int main(int argc, char *argv[]){
                 if (r==1 && g==1 && b==1){
                     collision_mur_droit = true; 
                 }
-                //printf("r, g, b = %d %d %d\n", r,g,b);
             }
             
-            collision_sol = true;
+            collision_sol = false;
             for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
-                int y = dst_perso.y + dst_perso.h-47;  // y coordinate of the top side
+                int y = dst_perso.y + dst_perso.h-46;  // y coordinate of the top side
                 Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
                 Uint8 r, g, b;
-                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //recupere les valeurs r,g,b du pixel
+                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);  //recupere les valeurs r,g,b du pixel
                 if (r==1 && g==1 && b==1){
                     collision_sol = true;
                 }            
-                }
+            }
 
             if (event.type == SDL_QUIT) { // appui sur la croix de la fenêtre
                 running = 0;
@@ -243,7 +242,7 @@ int main(int argc, char *argv[]){
                     case SDLK_DOWN: // Flèche du bas
                         break;
                     case SDLK_LEFT: //  Flèche de gauche
-                        if (collision_mur_gauche == false){
+                        if (collision_mur_gauche == false ){
                             xpos_map -= 10;
                         }
                         if (mouvement_arriere % 9 == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
@@ -255,7 +254,7 @@ int main(int argc, char *argv[]){
                         y = deplacement_en_y_arriere(mouvement_arriere);
                         break;
                     case SDLK_RIGHT: // Flèche de droite
-                        if (collision_mur_droit == false){
+                        if (collision_mur_droit == false ){
                             xpos_map += 10;
                         }
                         if (mouvement_avant % 9 == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
@@ -302,7 +301,8 @@ int main(int argc, char *argv[]){
                         perso=4;
                         perso_texture = perso_texture_thomas;
                         break;
-                }    
+   
+                }
             }
             else if (event.type == SDL_KEYDOWN) {
                 switch (event.key.keysym.sym) { //recupere les evenements du clavier
@@ -344,6 +344,8 @@ int main(int argc, char *argv[]){
             mouvement_arriere = 0;
             mouvement_avant = 0;    
         }
+
+        
 
         if (affiche == 0){
             SDL_RenderCopy(renderer, tex_image_jeu, NULL, &name_dst);
@@ -434,9 +436,6 @@ int main(int argc, char *argv[]){
                 }            
             }
 
-            if (collision_pic){
-                running = 0;
-            }
 
             //Créatkion du mob
             Mob mob1 = {0, 200, texture_mob1}; //sprit et position du mob
@@ -481,9 +480,9 @@ int main(int argc, char *argv[]){
                 collision_sol = true;
             }            
         }
-        collision_plafond = false;
-        for (int x = dst_perso.x+xpos_map+70; x < dst_perso.x + dst_perso.w+xpos_map-70; x++) { //parcours les pixels de la hitbox du perso en x
-            int y = dst_perso.y+50;  // y coordinate of the top side
+        collision_plafond = false; //pour les bloc il faut en faire une aitre qui colle plus a la hitbox du perso pour les pics ou les mobs
+        for (int x = dst_perso.x+xpos_map+80; x < dst_perso.x + dst_perso.w+xpos_map-80; x++) { //parcours les pixels de la hitbox du perso en x
+            int y = dst_perso.y;  // y coordinate of the top side
             Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
             Uint8 r, g, b;
             SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //recupere les valeurs r,g,b du pixel
@@ -491,10 +490,8 @@ int main(int argc, char *argv[]){
                 collision_plafond = true;
             }            
             }
-        if (collision_plafond){ //si le perso touche le plafond il tombe
-            jump_status = 0;
-            j = 0;
-        }
+
+
         
         //gerer deplacement du perso 
         if (affiche == 3 && !jump_status ){
@@ -512,6 +509,7 @@ int main(int argc, char *argv[]){
 
         }
 
+
         if (jump_status == 1){
 
             test = 0;
@@ -528,29 +526,42 @@ int main(int argc, char *argv[]){
 
             SDL_Rect src_perso = {x, y, 100, 100};
             if (j==1){
+              if (collision_plafond){
+                    j=8;
+                    jump_status = 0;
+                }
+                else{
                 dst_perso.y -= 50;
-                printf("collision droite = %d\n", collision_mur_droit);
+                }  
             }
             else if (j==2){
+                if (collision_plafond){
+                    j=8;
+                    jump_status = 0;
+                }
+                else{
                 dst_perso.y -= 50;
-                printf("collision droite = %d\n", collision_mur_droit);
+                }
 
             }
             else if (j==3){
+                if (collision_plafond){
+                    j=8;
+                    jump_status = 0;
+                }
+                else{
                 dst_perso.y -= 50;
-                printf("collision droite = %d\n", collision_mur_droit);
+                }
 
             }
             else if (j==4){
                 if (collision_sol){
                     j=8;
-                                    printf("collision droite = %d\n", collision_mur_droit);
 
                 }
                 else{
                 dst_perso.y += 50;
                 }
-                                printf("collision droite = %d\n", collision_mur_droit);
 
 
             }
@@ -561,7 +572,6 @@ int main(int argc, char *argv[]){
                 else{
                 dst_perso.y += 50;
                 }
-                                printf("collision droite = %d\n", collision_mur_droit);
 
 
 
@@ -573,7 +583,6 @@ int main(int argc, char *argv[]){
                 else{
                 dst_perso.y += 50;
                 }
-                                printf("collision droite = %d\n", collision_mur_droit);
 
 
             }
@@ -584,7 +593,6 @@ int main(int argc, char *argv[]){
                 else{
                 dst_perso.y += 50;
                 }
-                                printf("collision droite = %d\n", collision_mur_droit);
 
             }
 
@@ -593,11 +601,11 @@ int main(int argc, char *argv[]){
             //Remarque : pour le saut : Un bloc = 50 pixels. Attention, x et y correspondent au point en haut à gauche de l'image
                 
             //const Uint8 *state = SDL_GetKeyboardState(NULL);
-            if (state[SDL_SCANCODE_RIGHT] && !collision_mur_droit) { //la touche droite est appuyée pendant le saut
+            if (state[SDL_SCANCODE_RIGHT] ) { //la touche droite est appuyée pendant le saut
                 xpos_map += 30;
                 jump_avant_arriere = 1;
             }
-            else if (state[SDL_SCANCODE_LEFT] && !collision_mur_gauche) { //la touche gauche est appuyée pendant le saut
+            else if (state[SDL_SCANCODE_LEFT] ) { //la touche gauche est appuyée pendant le saut
                 xpos_map -= 30;
                 jump_avant_arriere = 2;
             }
@@ -645,6 +653,9 @@ int main(int argc, char *argv[]){
     free(List_y_jump_avant);
     free(List_x_jump_arriere);
     free(List_y_jump_arriere);
+
+Mort:
+    xpos_map = 200;
 
 
 Quit :
