@@ -743,6 +743,11 @@ int main(int argc, char *argv[]){
     free(List_y_jump_avant);
     free(List_x_jump_arriere);
     free(List_y_jump_arriere);
+    free(List_x_attaque_avant);
+    free(List_y_attaque_avant);
+    free(List_x_attaque_arriere);
+    free(List_y_attaque_arriere);
+    
 
 
 Quit :
