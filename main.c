@@ -525,19 +525,22 @@ int main(int argc, char *argv[]){
         if (col == 2 ){
             if (attaque_avant_arriere==1){
                 SDL_DestroyTexture(mob1.texture);    
-            }else {
+            }
+            /*else {
                 printf("mort\n");
+            }*/
         }
-        }else if(col ==1){
+        else if(col ==1){
             if (attaque_avant_arriere==2){
                 SDL_DestroyTexture(mob1.texture);    
             }
-            else{
+            /*else{
                 printf("mort\n");
-            }
-        }else if (col !=0){
-            printf("mort\n");
+            }*/
         }
+        /*else if (col !=0){
+            printf("mort\n");
+        }*/
 
         //else if (!col){
         //    mort = 1;
@@ -599,6 +602,8 @@ int main(int argc, char *argv[]){
 
 
             SDL_Rect src_perso = {x, y, 100, 100};
+
+
             if (j==1){
               if (collision_plafond){
                     j=8;
@@ -674,13 +679,12 @@ int main(int argc, char *argv[]){
             
             //Remarque : pour le saut : Un bloc = 50 pixels. Attention, x et y correspondent au point en haut à gauche de l'image
                 
-            //const Uint8 *state = SDL_GetKeyboardState(NULL);
-            if (state[SDL_SCANCODE_RIGHT] ) { //la touche droite est appuyée pendant le saut
-                xpos_map += 20;
+            if (state[SDL_SCANCODE_RIGHT]) { //la touche droite est appuyée pendant le saut
+                xpos_map += 5; // ATTENTION, la map est déjà déplacé avec le if (state[SDL_SCANCODE_RIGHT]) plus bas, donc il ne faut pas trop l'avancer encore ici
                 jump_avant_arriere = 1;
             }
-            else if (state[SDL_SCANCODE_LEFT] ) { //la touche gauche est appuyée pendant le saut
-                xpos_map -= 20;
+            else if (state[SDL_SCANCODE_LEFT]) { //la touche gauche est appuyée pendant le saut
+                xpos_map -= 5; // même remarque que pour la touche droite
                 jump_avant_arriere = 2;
             }
 
@@ -716,11 +720,9 @@ int main(int argc, char *argv[]){
             SDL_Rect src_perso = {x, y, 100, 100};
 
             if (state[SDL_SCANCODE_RIGHT] && !collision_mur_droit) { //la touche droite est appuyée pendant l'attaque
-                xpos_map += 10;
-                attaque_avant_arriere = 1;
+                attaque_avant_arriere = 1; //Attention, comme pour le saut, la map est déjà déplacée avec le if (state[SDL_SCANCODE_RIGHT]) plus bas, donc pas besoin de l'avancer ici
             }
             else if (state[SDL_SCANCODE_LEFT] && !collision_mur_gauche) { //la touche gauche est appuyée pendant l'attaque
-                xpos_map -= 10;
                 attaque_avant_arriere = 2;
             }
 
@@ -759,7 +761,7 @@ int main(int argc, char *argv[]){
             y = deplacement_en_y_avant(mouvement_avant);
         }
 
-        if (!state[SDL_SCANCODE_RIGHT] && mouvement_arriere == 0){ //le personnage arrête de marcher ou courir
+        if (!state[SDL_SCANCODE_RIGHT] && mouvement_arriere == 0){ //le personnage arrête de marcher ou courir vers la droite
             mouvement_avant = 3;
             x = 0;
             y = 0;
@@ -782,7 +784,7 @@ int main(int argc, char *argv[]){
             y = deplacement_en_y_arriere(mouvement_arriere);
         }
 
-        if (!state[SDL_SCANCODE_LEFT] && mouvement_avant == 0){ //le personnage arrête de marcher ou courir
+        if (!state[SDL_SCANCODE_LEFT] && mouvement_avant == 0){ //le personnage arrête de marcher ou courir vers la gauche
             mouvement_arriere = 3;
             x = 400;
             y = 100;
