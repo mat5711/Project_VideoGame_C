@@ -758,7 +758,8 @@ int main(int argc, char *argv[]){
                 attaque = 0;
                 attaque_avant_arriere = 0;
             }
-        }
+        } //fin de l'attaque
+
 
         if(dst_perso.y > 760){
             mort = 1;
