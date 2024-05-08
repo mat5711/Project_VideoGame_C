@@ -194,6 +194,19 @@ int main(int argc, char *argv[]){
     int incrementation_mob1 = 0;  // gere la course du sprite du mob equivalent mouvement_avant pour le joueur
 
 
+    //mob volant
+    SDL_Surface* img_mob_volant = IMG_Load("static/Mobs/ballon.png");
+    SDL_Texture* texture_mob_volant = SDL_CreateTextureFromSurface(renderer, img_mob_volant);
+    SDL_FreeSurface(img_mob_volant);
+    int x_mob_volant = 0;
+    int y_mob_volant = 0;
+    int compteur_volant = 1; // gere le sprite du mob volant, equivalent de mouvement_avant ou mouvement_arriere pour le joueur
+    SDL_Rect src_mob_volant = {0, 0, 100, 100}; //Rappel : correspond à la partie du sprite que l'on veut afficher
+    SDL_Rect dst_mob_volant = {300, 960-350, 100, 100}; //Rappel : correspond à l'endroit sur la map où l'on affiche src_mob_volant
+    int compteur_position_perso = 0;
+    int hauteur_mob_volant = 0; //Pour faire varier la hauteur du mob volant, va de 0 à 300 (on enlève cette hauteur à la position initiale du mob volant)
+    int vers_le_haut = 1; // vaut 0 si le mob est en train de descendre et 1 si le mob est en train de monter
+
     SDL_Event event; 
     int running = 1 ;
 
@@ -215,7 +228,7 @@ int main(int argc, char *argv[]){
     int perso ; //variable permettant de savoir quel perso est selectionné 1 = mathieu | 2 = ingrid | 3 = manu | 4 = thomas
     int mort ; //variable permettant de savoir si le perso est mort 0 = non | 1 = oui
     int nb_mort; //variable permettant de savoir combien de fois le perso est mort
-    int reload_mob = 1;
+    int reload_mob = 1; //variable permettant de savoir si les mobs sont chargés 0 = non | 1 = oui
 
 
 
@@ -383,7 +396,7 @@ int main(int argc, char *argv[]){
                         }
                 }
             }
-        }
+        } //fin de la boucle d'evenement
 
         SDL_RenderClear(renderer);
 
@@ -515,37 +528,59 @@ int main(int argc, char *argv[]){
                 incrementation_mob1++;
             }
             
-      
-
-
-        int col = collision(&dst_perso, &mob1Rect);
-        //printf("attaque_avant_arriere = %d col = %d\n", attaque_avant_arriere,col);
-
-
-        if (col == 2 ){
-            if (attaque_avant_arriere==1){
-                SDL_DestroyTexture(mob1.texture);    
+            //mob volant 
+            dst_mob_volant.x = 600 - compteur_position_perso; // Pour que le mob volant reste sur LA MÊME ligne verticale quand le perso bouge
+            dst_mob_volant.y = 960-350-hauteur_mob_volant;
+            x_mob_volant = deplacement_x_mob_volant(compteur_volant);
+            y_mob_volant = deplacement_y_mob_volant(compteur_volant);
+            src_mob_volant.x = x_mob_volant;
+            src_mob_volant.y = y_mob_volant;
+            compteur_volant++;
+            if (hauteur_mob_volant < 300 && vers_le_haut == 1){
+                hauteur_mob_volant += 10;
             }
-            /*else {
+            else if (hauteur_mob_volant >= 0 && vers_le_haut == 0){
+                hauteur_mob_volant -= 10;
+            }
+            else if (vers_le_haut == 1){
+                vers_le_haut = 0;
+            }
+            else{
+                vers_le_haut = 1;
+            }
+
+            SDL_RenderCopy(renderer, texture_mob_volant, &src_mob_volant, &dst_mob_volant);
+        
+
+            int col = collision(&dst_perso, &mob1Rect);
+            //printf("attaque_avant_arriere = %d col = %d\n", attaque_avant_arriere,col);
+
+
+            if (col == 2 ){
+                if (attaque_avant_arriere==1){
+                    SDL_DestroyTexture(mob1.texture);    
+                }
+                /*else {
+                    printf("mort\n");
+                }*/
+            }
+            else if(col ==1){
+                if (attaque_avant_arriere==2){
+                    SDL_DestroyTexture(mob1.texture);    
+                }
+                /*else{
+                    printf("mort\n");
+                }*/
+            }
+            /*else if (col !=0){
                 printf("mort\n");
             }*/
-        }
-        else if(col ==1){
-            if (attaque_avant_arriere==2){
-                SDL_DestroyTexture(mob1.texture);    
-            }
-            /*else{
-                printf("mort\n");
-            }*/
-        }
-        /*else if (col !=0){
-            printf("mort\n");
-        }*/
 
-        //else if (!col){
-        //    mort = 1;
-        //}
+            //else if (!col){
+            //    mort = 1;
+            //}
         }
+
         collision_sol = false;
         for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
             int y = dst_perso.y + dst_perso.h-46;  // y coordinate of the top side
@@ -586,7 +621,7 @@ int main(int argc, char *argv[]){
         }
 
 
-        if (jump_status == 1){ //gère le saut
+        if (jump_status == 1){ //GÈRE LE SAUT
             if (attaque_status == 1){
                 attaque_status = 0;
             }
@@ -682,10 +717,12 @@ int main(int argc, char *argv[]){
             if (state[SDL_SCANCODE_RIGHT]) { //la touche droite est appuyée pendant le saut
                 xpos_map += 5; // ATTENTION, la map est déjà déplacé avec le if (state[SDL_SCANCODE_RIGHT]) plus bas, donc il ne faut pas trop l'avancer encore ici
                 jump_avant_arriere = 1;
+                compteur_position_perso += 5;
             }
             else if (state[SDL_SCANCODE_LEFT]) { //la touche gauche est appuyée pendant le saut
                 xpos_map -= 5; // même remarque que pour la touche droite
                 jump_avant_arriere = 2;
+                compteur_position_perso -= 5;
             }
 
             SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
@@ -748,6 +785,7 @@ int main(int argc, char *argv[]){
         if (state[SDL_SCANCODE_RIGHT]) { //déplacement du perso vers la droite
             if (collision_mur_droit == false ){
                 xpos_map += 20;
+                compteur_position_perso += 20;
             }
             if (mouvement_avant == 0){
                 mouvement_avant = 3;
@@ -771,6 +809,7 @@ int main(int argc, char *argv[]){
         if (state[SDL_SCANCODE_LEFT]) { //déplacement du perso vers la gauche
             if (collision_mur_gauche == false ){
                 xpos_map -= 20;
+                compteur_position_perso -= 20;
             }
             if (mouvement_arriere == 0){
                 mouvement_arriere = 3;
@@ -821,9 +860,7 @@ int main(int argc, char *argv[]){
         SDL_RenderPresent(renderer);
         SDL_Delay(80); 
 
-        
-        
-        
+                
         
     } //fin boucle while principale
 

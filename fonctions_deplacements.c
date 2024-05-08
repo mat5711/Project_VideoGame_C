@@ -135,3 +135,43 @@ int deplacement_en_y_arriere(int mvt){
         return 0;
     }
 }
+
+
+
+int deplacement_x_mob_volant(int cpt){
+    if (cpt%4 == 1){
+        return 0;
+    }
+    else if (cpt%4 == 2){
+        return 100;
+    }
+    else if (cpt%4 == 3){
+        return 0;
+    }
+    else if (cpt%4 == 0){
+        return 100;
+    }
+    else{ // on ne devrait jamais arriver ici normalement
+        return 0;
+    }
+}
+
+
+
+int deplacement_y_mob_volant(int cpt){
+    if (cpt%4 == 1){
+        return 0;
+    }
+    else if (cpt%4 == 2){
+        return 0;
+    }
+    else if (cpt%4 == 3){
+        return 100;
+    }
+    else if (cpt%4 == 0){
+        return 100;
+    }
+    else{ // on ne devrait jamais arriver ici normalement
+        return 0;
+    }
+}
