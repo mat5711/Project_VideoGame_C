@@ -207,7 +207,6 @@ int main(int argc, char *argv[]){
 
 
     const Uint8 *state = SDL_GetKeyboardState(NULL);
-    int test = 0;
 
     bool collision_pic = false; //vaut true si le perso touche un pic
     bool collision_plafond = false; //vaut true si le perso touche le plafond
@@ -260,31 +259,27 @@ int main(int argc, char *argv[]){
             if (event.type == SDL_QUIT) { // appui sur la croix de la fenêtre
                 running = 0;
             }
+            /*
             else if (event.type == SDL_KEYUP) { // quand on arrête d'appuyer sur une touche du clavier
                 switch (event.key.keysym.sym) {
                     case SDLK_LEFT:
                         mouvement_arriere = 3;
-                        //mouvement_avant = 3;
                         x = 400;
                         y = 100;
                         break;
                     case SDLK_RIGHT:
                         mouvement_avant = 3;
-                        //mouvement_arriere = 3;
                         x = 0;
                         y = 0;
                         break;
                 }
-            }    
+            }*/
             else if (event.type == SDL_KEYDOWN && affiche == 3) { //événements du clavier QUAND on est en jeu
                 switch (event.key.keysym.sym) { //recupere les evenements du clavier
                     case SDLK_ESCAPE:   //appuyer sur echap 
                         running = 0;
                         break;
-                    case SDLK_UP: // Flèche du haut
-                        break;
-                    case SDLK_DOWN: // Flèche du bas
-                        break;
+                    /*
                     case SDLK_LEFT: //  Flèche de gauche
                         if (collision_mur_gauche == false ){
                             xpos_map -= 10;
@@ -300,6 +295,8 @@ int main(int argc, char *argv[]){
                         x = deplacement_en_x_arriere(mouvement_arriere);
                         y = deplacement_en_y_arriere(mouvement_arriere);
                         break;
+                    */
+                    /*
                     case SDLK_RIGHT: // Flèche de droite
                         if (collision_mur_droit == false ){
                             xpos_map += 10;
@@ -314,14 +311,9 @@ int main(int argc, char *argv[]){
                         mouvement_arriere = 0;
                         x = deplacement_en_x_avant(mouvement_avant);
                         y = deplacement_en_y_avant(mouvement_avant);
-                        /*if (state[SDL_SCANCODE_RIGHT] && test == 1) {
-                            SDL_Event sdlevent;
-                            sdlevent.type = SDL_KEYDOWN;
-                            sdlevent.key.keysym.sym = SDLK_RIGHT;
-                            SDL_PushEvent(&sdlevent);
-                            printf("je rentre dans ce if pour le sprint\n");
-                        }*/
                         break;
+                    */
+                    /*
                     case SDLK_SPACE: // Barre d'espace
                         if (collision_sol == true ){
                             jump_status = 1;
@@ -333,6 +325,7 @@ int main(int argc, char *argv[]){
                             }
                         }
                         break;
+                        */
                     case SDLK_a: //touche a
                         perso=1;
                         perso_texture = perso_texture_mathieu;
@@ -594,7 +587,6 @@ int main(int argc, char *argv[]){
             if (attaque_status == 1){
                 attaque_status = 0;
             }
-            test = 0;
 
             if (jump_avant_arriere == 1){
                 x = List_x_jump_avant[j];
@@ -684,11 +676,11 @@ int main(int argc, char *argv[]){
                 
             //const Uint8 *state = SDL_GetKeyboardState(NULL);
             if (state[SDL_SCANCODE_RIGHT] ) { //la touche droite est appuyée pendant le saut
-                xpos_map += 30;
+                xpos_map += 20;
                 jump_avant_arriere = 1;
             }
             else if (state[SDL_SCANCODE_LEFT] ) { //la touche gauche est appuyée pendant le saut
-                xpos_map -= 30;
+                xpos_map -= 20;
                 jump_avant_arriere = 2;
             }
 
@@ -701,15 +693,6 @@ int main(int argc, char *argv[]){
                 if (jump_avant_arriere == 1){
                     x = 0;
                     y = 0;
-                    /*
-                    if(state[SDL_SCANCODE_RIGHT]){
-                        test = 1;
-                        SDL_Event sdlevent;
-                        sdlevent.type = SDL_KEYDOWN;
-                        sdlevent.key.keysym.sym = SDLK_RIGHT;
-                        SDL_PushEvent(&sdlevent);
-                    }*/
-
                 }
                 else if (jump_avant_arriere == 2){
                     x = 400;
@@ -760,6 +743,62 @@ int main(int argc, char *argv[]){
             }
         } //fin de l'attaque
 
+        if (state[SDL_SCANCODE_RIGHT]) { //déplacement du perso vers la droite
+            if (collision_mur_droit == false ){
+                xpos_map += 20;
+            }
+            if (mouvement_avant == 0){
+                mouvement_avant = 3;
+            }
+            else if (mouvement_avant % 9 == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
+                mouvement_avant = mouvement_avant + 1;
+            }
+            mouvement_avant = mouvement_avant + 1;
+            mouvement_arriere = 0;
+            x = deplacement_en_x_avant(mouvement_avant);
+            y = deplacement_en_y_avant(mouvement_avant);
+        }
+
+        if (!state[SDL_SCANCODE_RIGHT] && mouvement_arriere == 0){ //le personnage arrête de marcher ou courir
+            mouvement_avant = 3;
+            x = 0;
+            y = 0;
+        }
+
+
+        if (state[SDL_SCANCODE_LEFT]) { //déplacement du perso vers la gauche
+            if (collision_mur_gauche == false ){
+                xpos_map -= 20;
+            }
+            if (mouvement_arriere == 0){
+                mouvement_arriere = 3;
+            }
+            else if (mouvement_arriere % 9 == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
+                mouvement_arriere = mouvement_arriere + 1;
+            }
+            mouvement_arriere = mouvement_arriere + 1;
+            mouvement_avant = 0;       
+            x = deplacement_en_x_arriere(mouvement_arriere);
+            y = deplacement_en_y_arriere(mouvement_arriere);
+        }
+
+        if (!state[SDL_SCANCODE_LEFT] && mouvement_avant == 0){ //le personnage arrête de marcher ou courir
+            mouvement_arriere = 3;
+            x = 400;
+            y = 100;
+        }
+
+        if (state[SDL_SCANCODE_SPACE]){
+            if (collision_sol == true ){
+                jump_status = 1;
+                if (mouvement_arriere == 0){ // saut avant
+                    jump_avant_arriere = 1;
+                }
+                else { // saut arrière
+                    jump_avant_arriere = 2;
+                }
+            }
+        }
 
         if(dst_perso.y > 760){
             mort = 1;
