@@ -203,7 +203,7 @@ int main(int argc, char *argv[]){
     int compteur_volant = 1; // gere le sprite du mob volant, equivalent de mouvement_avant ou mouvement_arriere pour le joueur
     SDL_Rect src_mob_volant = {0, 0, 100, 100}; //Rappel : correspond à la partie du sprite que l'on veut afficher
     SDL_Rect dst_mob_volant = {300, 960-350, 100, 100}; //Rappel : correspond à l'endroit sur la map où l'on affiche src_mob_volant
-    int compteur_position_perso = 0;
+    int compteur_position_perso = 0; // Pour faire en sorte que le mob se déplace avec la map
     int hauteur_mob_volant = 0; //Pour faire varier la hauteur du mob volant, va de 0 à 300 (on enlève cette hauteur à la position initiale du mob volant)
     int vers_le_haut = 1; // vaut 0 si le mob est en train de descendre et 1 si le mob est en train de monter
 
