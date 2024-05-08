@@ -591,7 +591,9 @@ int main(int argc, char *argv[]){
 
 
         if (jump_status == 1){ //gère le saut
-
+            if (attaque_status == 1){
+                attaque_status = 0;
+            }
             test = 0;
 
             if (jump_avant_arriere == 1){
@@ -719,7 +721,7 @@ int main(int argc, char *argv[]){
         } // fin if du saut
 
 
-        if (attaque_status == 1){
+        if (attaque_status == 1 && jump_status == 0){ //gère l'attaque
             if (attaque_avant_arriere == 1){
                 x = List_x_attaque_avant[attaque];
                 y = List_y_attaque_avant[attaque];
