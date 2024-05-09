@@ -202,10 +202,13 @@ int main(int argc, char *argv[]){
     int y_mob_volant = 0;
     int compteur_volant = 1; // gere le sprite du mob volant, equivalent de mouvement_avant ou mouvement_arriere pour le joueur
     SDL_Rect src_mob_volant = {0, 0, 100, 100}; //Rappel : correspond à la partie du sprite que l'on veut afficher
-    SDL_Rect dst_mob_volant = {300, 960-350, 100, 100}; //Rappel : correspond à l'endroit sur la map où l'on affiche src_mob_volant
+    SDL_Rect dst_mob_volant = {NULL, NULL, 100, 100}; //Rappel : correspond à l'endroit sur la map où l'on affiche src_mob_volant
     int compteur_position_perso = 0; // Pour faire en sorte que le mob se déplace avec la map
     int hauteur_mob_volant = 0; //Pour faire varier la hauteur du mob volant, va de 0 à 300 (on enlève cette hauteur à la position initiale du mob volant)
     int vers_le_haut = 1; // vaut 0 si le mob est en train de descendre et 1 si le mob est en train de monter
+    int hauteur_mob_volant2 = 250;
+    SDL_Rect dst_mob_volant2 = {NULL, NULL, 100, 100};   
+    int vers_le_haut2 = 0; //ce mob commence par descendre donc
 
     SDL_Event event; 
     int running = 1 ;
@@ -528,7 +531,8 @@ int main(int argc, char *argv[]){
                 incrementation_mob1++;
             }
             
-            //mob volant 
+            //mobs volants
+                //1er mob volant 
             dst_mob_volant.x = 600 - compteur_position_perso; // Pour que le mob volant reste sur LA MÊME ligne verticale quand le perso bouge
             dst_mob_volant.y = 960-350-hauteur_mob_volant;
             x_mob_volant = deplacement_x_mob_volant(compteur_volant);
@@ -548,9 +552,27 @@ int main(int argc, char *argv[]){
             else{
                 vers_le_haut = 1;
             }
-
             SDL_RenderCopy(renderer, texture_mob_volant, &src_mob_volant, &dst_mob_volant);
-        
+            
+                //2ème mob volant
+            dst_mob_volant2.x = 800 - compteur_position_perso;
+            dst_mob_volant2.y = 960-350-hauteur_mob_volant2;
+            if (hauteur_mob_volant2 < 300 && vers_le_haut2 == 1){
+                hauteur_mob_volant2 += 10;
+            }
+            else if (hauteur_mob_volant2 >= 0 && vers_le_haut2 == 0){
+                hauteur_mob_volant2 -= 10;
+            }
+            else if (vers_le_haut2 == 1){
+                vers_le_haut2 = 0;
+            }
+            else{
+                vers_le_haut2 = 1;
+            }
+            SDL_RenderCopy(renderer, texture_mob_volant, &src_mob_volant, &dst_mob_volant2);
+
+            //fin mobs volants
+
 
             int col = collision(&dst_perso, &mob1Rect);
             //printf("attaque_avant_arriere = %d col = %d\n", attaque_avant_arriere,col);
