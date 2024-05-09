@@ -215,7 +215,7 @@ int main(int argc, char *argv[]){
     int vers_le_haut2 = 0; //ce mob commence par descendre donc
 
         //mob sol
-    SDL_Surface* img_mob_sol = IMG_Load("static/Personnages/mathieu.png");
+    SDL_Surface* img_mob_sol = IMG_Load("static/Mobs/crabe.png");
     SDL_Texture* texture_mob_sol = SDL_CreateTextureFromSurface(renderer, img_mob_sol);
     SDL_FreeSurface(img_mob_sol);
     int x_mob_sol = 0;
@@ -445,13 +445,13 @@ int main(int argc, char *argv[]){
                 if (r == 100 && g == 193 && b ==73 && perso == 1) { // Vérifie si le pixel est bleu
                     mort = 1;
                 }
-                else if (r == 198 && g == 80 && b ==68 && perso == 3){
+                else if (r == 198 && g == 80 && b ==68 && perso == 3){ // Vérifie si le pixel est 
                     mort = 1;
                 }
-                else if (r == 193 && g == 171 && b == 73 && perso == 4){
+                else if (r == 193 && g == 171 && b == 73 && perso == 4){ // Vérifie si le pixel est
                     mort = 1;
                 }
-                else if (r == 62 && g == 62 && b == 204&& perso == 2){
+                else if (r == 62 && g == 62 && b == 204&& perso == 2){ // Vérifie si le pixel est 
                     mort = 1;
                 }            
             }
@@ -522,7 +522,7 @@ int main(int argc, char *argv[]){
             
 
             // mob sol
-            dst_mob_sol.x = 500 - position_mob_sol - compteur_position_perso;
+            dst_mob_sol.x = 700 - position_mob_sol - compteur_position_perso;
             if (position_mob_sol <= 200 && vers_gauche == 1){
                 position_mob_sol += 10;
                 x_mob_sol = deplacement_en_x_arriere(mouvement_sol_arriere);
@@ -598,14 +598,14 @@ int main(int argc, char *argv[]){
         collision_sol = false;
         for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
             int y = dst_perso.y + dst_perso.h-46;  // y coordinate of the top side
-            Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
+            Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel 
             Uint8 r, g, b;
             SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);  //recupere les valeurs r,g,b du pixel
-            if (r==1 && g==1 && b==1){
+            if (r==1 && g==1 && b==1){//si le pixel est blanc
                 collision_sol = true;
             }            
         }
-        collision_plafond = false; //pour les bloc il faut en faire une aitre qui colle plus a la hitbox du perso pour les pics ou les mobs
+        collision_plafond = false; //pour les bloc il faut en faire une aitre qui colle plus a la hitbox du perso que pour les pics ou les mobs
         for (int x = dst_perso.x+xpos_map+80; x < dst_perso.x + dst_perso.w+xpos_map-80; x++) { //parcours les pixels de la hitbox du perso en x
             int y = dst_perso.y;  // y coordinate of the top side
             Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
@@ -634,7 +634,7 @@ int main(int argc, char *argv[]){
 
 
         if (jump_status == 1){ //GÈRE LE SAUT
-            if (attaque_status == 1){
+            if (attaque_status == 1){ //le perso ne peut pas attaquer pendant le saut
                 attaque_status = 0;
             }
 
@@ -652,7 +652,7 @@ int main(int argc, char *argv[]){
 
 
             if (j==1){
-              if (collision_plafond){
+                if (collision_plafond){ //si le perso touche le plafond
                     j=8;
                     jump_status = 0;
                 }
