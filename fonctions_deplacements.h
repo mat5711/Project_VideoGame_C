@@ -15,6 +15,10 @@ int deplacement_en_x_arriere(int mvt);
 int deplacement_en_y_arriere(int mvt);
 int deplacement_x_mob_volant(int cpt);
 int deplacement_y_mob_volant(int cpt);
+int deplacement_x_mob_sol_avant(int cpt);
+int deplacement_y_mob_sol_avant(int cpt);
+int deplacement_x_mob_sol_arriere(int cpt);
+int deplacement_y_mob_sol_arriere(int cpt);
 
 
 #endif

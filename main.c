@@ -207,11 +207,11 @@ int main(int argc, char *argv[]){
     int y_mob_volant = 0;
     int compteur_volant = 1; // gere le sprite du mob volant, equivalent de mouvement_avant ou mouvement_arriere pour le joueur
     SDL_Rect src_mob_volant = {0, 0, 100, 100}; //Rappel : correspond à la partie du sprite que l'on veut afficher
-    SDL_Rect dst_mob_volant = {NULL, NULL, 100, 100}; //Rappel : correspond à l'endroit sur la map où l'on affiche src_mob_volant
+    SDL_Rect dst_mob_volant = {0, 0, 100, 100}; //Rappel : correspond à l'endroit sur la map où l'on affiche src_mob_volant
     int hauteur_mob_volant = 0; //Pour faire varier la hauteur du mob volant, va de 0 à 300 (on enlève cette hauteur à la position initiale du mob volant)
     int vers_le_haut = 1; // vaut 0 si le mob est en train de descendre et 1 si le mob est en train de monter
     int hauteur_mob_volant2 = 250; //pour faire varier la hauteur du mob, varie entre 0 et 300
-    SDL_Rect dst_mob_volant2 = {NULL, NULL, 100, 100};   
+    SDL_Rect dst_mob_volant2 = {0, 0, 100, 100};   
     int vers_le_haut2 = 0; //ce mob commence par descendre donc
 
         //mob sol
@@ -223,7 +223,7 @@ int main(int argc, char *argv[]){
     int mouvement_sol_avant = 0; //gère le sprite, équivalent de mouvement_avant pour le perso
     int mouvement_sol_arriere = 0; //gère le sprite, équivalent de mouvement_arriere pour le perso
     SDL_Rect src_mob_sol = {0, 0, 100, 100};    
-    SDL_Rect dst_mob_sol = {NULL, 960-350, 200, 200};
+    SDL_Rect dst_mob_sol = {0, 652, 150, 150};
     int position_mob_sol = 0; //pour faire marcher le mob. Varie entre 0 et 200
     int vers_gauche = 1;
     //fin MOB
@@ -522,11 +522,11 @@ int main(int argc, char *argv[]){
             
 
             // mob sol
-            dst_mob_sol.x = 700 - position_mob_sol - compteur_position_perso;
+            dst_mob_sol.x = 800 - position_mob_sol - compteur_position_perso;
             if (position_mob_sol <= 200 && vers_gauche == 1){
                 position_mob_sol += 10;
-                x_mob_sol = deplacement_en_x_arriere(mouvement_sol_arriere);
-                y_mob_sol = deplacement_en_y_arriere(mouvement_sol_arriere);
+                x_mob_sol = deplacement_x_mob_sol_arriere(mouvement_sol_arriere);
+                y_mob_sol = deplacement_y_mob_sol_arriere(mouvement_sol_arriere);
                 src_mob_sol.x = x_mob_sol;
                 src_mob_sol.y = y_mob_sol;
                 mouvement_sol_arriere ++;
@@ -534,8 +534,8 @@ int main(int argc, char *argv[]){
             }
             else if (position_mob_sol >= 0 && vers_gauche == 0){
                 position_mob_sol -= 10;
-                x_mob_sol = deplacement_en_x_avant(mouvement_sol_avant);
-                y_mob_sol = deplacement_en_y_avant(mouvement_sol_avant);
+                x_mob_sol = deplacement_x_mob_sol_avant(mouvement_sol_avant);
+                y_mob_sol = deplacement_y_mob_sol_avant(mouvement_sol_avant);
                 src_mob_sol.x = x_mob_sol;
                 src_mob_sol.y = y_mob_sol;
                 mouvement_sol_avant ++;

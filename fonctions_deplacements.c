@@ -175,3 +175,80 @@ int deplacement_y_mob_volant(int cpt){
         return 0;
     }
 }
+
+
+int deplacement_x_mob_sol_avant(int cpt){
+    if (cpt%4 == 1){
+        return 0;
+    }
+    else if (cpt%4 == 2){
+        return 100;
+    }
+    else if (cpt%4 == 3){
+        return 200;
+    }
+    else if (cpt%4 == 0){
+        return 0;
+    }
+    else{ // on ne devrait jamais arriver ici normalement
+        return 0;
+    }
+}
+
+
+int deplacement_y_mob_sol_avant(int cpt){
+    if (cpt%4 == 1){
+        return 0;
+    }
+    else if (cpt%4 == 2){
+        return 0;
+    }
+    else if (cpt%4 == 3){
+        return 0;
+    }
+    else if (cpt%4 == 0){
+        return 100;
+    }
+    else{ // on ne devrait jamais arriver ici normalement
+        return 0;
+    }
+}
+
+int deplacement_x_mob_sol_arriere(int cpt){
+    if (cpt%4 == 1){
+        return 100;
+    }
+    else if (cpt%4 == 2){
+        return 200;
+    }
+    else if (cpt%4 == 3){
+        return 0;
+    }
+    else if (cpt%4 == 0){
+        return 100;
+    }
+    else{ // on ne devrait jamais arriver ici normalement
+        return 0;
+    }
+}
+
+
+int deplacement_y_mob_sol_arriere(int cpt){
+    if (cpt%4 == 1){
+        return 100;
+    }
+    else if (cpt%4 == 2){
+        return 100;
+    }
+    else if (cpt%4 == 3){
+        return 200;
+    }
+    else if (cpt%4 == 0){
+        return 200;
+    }
+    else{ // on ne devrait jamais arriver ici normalement
+        return 0;
+    }
+}
+
+
