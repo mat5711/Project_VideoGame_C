@@ -194,7 +194,12 @@ int main(int argc, char *argv[]){
     int incrementation_mob1 = 0;  // gere la course du sprite du mob equivalent mouvement_avant pour le joueur
 
 
-    //mob volant
+
+    //MOB : 
+        //variable utile pour tous les mobs
+    int compteur_position_perso = 0; // Pour faire en sorte que le mob se déplace avec la map
+
+        //mob volant
     SDL_Surface* img_mob_volant = IMG_Load("static/Mobs/ballon.png");
     SDL_Texture* texture_mob_volant = SDL_CreateTextureFromSurface(renderer, img_mob_volant);
     SDL_FreeSurface(img_mob_volant);
@@ -203,12 +208,26 @@ int main(int argc, char *argv[]){
     int compteur_volant = 1; // gere le sprite du mob volant, equivalent de mouvement_avant ou mouvement_arriere pour le joueur
     SDL_Rect src_mob_volant = {0, 0, 100, 100}; //Rappel : correspond à la partie du sprite que l'on veut afficher
     SDL_Rect dst_mob_volant = {NULL, NULL, 100, 100}; //Rappel : correspond à l'endroit sur la map où l'on affiche src_mob_volant
-    int compteur_position_perso = 0; // Pour faire en sorte que le mob se déplace avec la map
     int hauteur_mob_volant = 0; //Pour faire varier la hauteur du mob volant, va de 0 à 300 (on enlève cette hauteur à la position initiale du mob volant)
     int vers_le_haut = 1; // vaut 0 si le mob est en train de descendre et 1 si le mob est en train de monter
-    int hauteur_mob_volant2 = 250;
+    int hauteur_mob_volant2 = 250; //pour faire varier la hauteur du mob, varie entre 0 et 300
     SDL_Rect dst_mob_volant2 = {NULL, NULL, 100, 100};   
     int vers_le_haut2 = 0; //ce mob commence par descendre donc
+
+        //mob sol
+    SDL_Surface* img_mob_sol = IMG_Load("static/Personnages/mathieu.png");
+    SDL_Texture* texture_mob_sol = SDL_CreateTextureFromSurface(renderer, img_mob_sol);
+    SDL_FreeSurface(img_mob_sol);
+    int x_mob_sol = 0;
+    int y_mob_sol = 0;
+    int mouvement_sol_avant = 0; //gère le sprite, équivalent de mouvement_avant pour le perso
+    int mouvement_sol_arriere = 0; //gère le sprite, équivalent de mouvement_arriere pour le perso
+    SDL_Rect src_mob_sol = {0, 0, 100, 100};    
+    SDL_Rect dst_mob_sol = {NULL, 960-350, 200, 200};
+    int position_mob_sol = 0; //pour faire marcher le mob. Varie entre 0 et 200
+    int vers_gauche = 1;
+    //fin MOB
+
 
     SDL_Event event; 
     int running = 1 ;
@@ -275,73 +294,12 @@ int main(int argc, char *argv[]){
             if (event.type == SDL_QUIT) { // appui sur la croix de la fenêtre
                 running = 0;
             }
-            /*
-            else if (event.type == SDL_KEYUP) { // quand on arrête d'appuyer sur une touche du clavier
-                switch (event.key.keysym.sym) {
-                    case SDLK_LEFT:
-                        mouvement_arriere = 3;
-                        x = 400;
-                        y = 100;
-                        break;
-                    case SDLK_RIGHT:
-                        mouvement_avant = 3;
-                        x = 0;
-                        y = 0;
-                        break;
-                }
-            }*/
+
             else if (event.type == SDL_KEYDOWN && affiche == 3) { //événements du clavier QUAND on est en jeu
                 switch (event.key.keysym.sym) { //recupere les evenements du clavier
                     case SDLK_ESCAPE:   //appuyer sur echap 
                         running = 0;
                         break;
-                    /*
-                    case SDLK_LEFT: //  Flèche de gauche
-                        if (collision_mur_gauche == false ){
-                            xpos_map -= 10;
-                        }
-                        if (mouvement_arriere == 0){
-                            mouvement_arriere = 3;
-                        }
-                        else if (mouvement_arriere % 9 == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
-                            mouvement_arriere = mouvement_arriere + 1;
-                        }
-                        mouvement_arriere = mouvement_arriere + 1;
-                        mouvement_avant = 0;       
-                        x = deplacement_en_x_arriere(mouvement_arriere);
-                        y = deplacement_en_y_arriere(mouvement_arriere);
-                        break;
-                    */
-                    /*
-                    case SDLK_RIGHT: // Flèche de droite
-                        if (collision_mur_droit == false ){
-                            xpos_map += 10;
-                        }
-                        if (mouvement_avant == 0){
-                            mouvement_avant = 3;
-                        }
-                        else if (mouvement_avant % 9 == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
-                            mouvement_avant = mouvement_avant + 1;
-                        }
-                        mouvement_avant = mouvement_avant + 1;
-                        mouvement_arriere = 0;
-                        x = deplacement_en_x_avant(mouvement_avant);
-                        y = deplacement_en_y_avant(mouvement_avant);
-                        break;
-                    */
-                    /*
-                    case SDLK_SPACE: // Barre d'espace
-                        if (collision_sol == true ){
-                            jump_status = 1;
-                            if (mouvement_arriere == 0){ // saut avant
-                                jump_avant_arriere = 1;
-                            }
-                            else { // saut arrière
-                                jump_avant_arriere = 2;
-                            }
-                        }
-                        break;
-                        */
                     case SDLK_a: //touche a
                         perso=1;
                         perso_texture = perso_texture_mathieu;
@@ -498,6 +456,8 @@ int main(int argc, char *argv[]){
                 }            
             }
 
+            // Mob code de Manu
+
             if (reload_mob==1 || true){ // charge tous les mobs
             //Création du mob
             SDL_Surface* img_mob = IMG_Load("static/Personnages/base.png"); //charge l'image du mob
@@ -531,6 +491,66 @@ int main(int argc, char *argv[]){
                 incrementation_mob1++;
             }
             
+
+            int col = collision(&dst_perso, &mob1Rect);
+            //printf("attaque_avant_arriere = %d col = %d\n", attaque_avant_arriere,col);
+
+
+            if (col == 2 ){
+                if (attaque_avant_arriere==1){
+                    SDL_DestroyTexture(mob1.texture);    
+                }
+                /*else {
+                    printf("mort\n");
+                }*/
+            }
+            else if(col ==1){
+                if (attaque_avant_arriere==2){
+                    SDL_DestroyTexture(mob1.texture);    
+                }
+                /*else{
+                    printf("mort\n");
+                }*/
+            }
+            /*else if (col !=0){
+                printf("mort\n");
+            }*/
+
+            //else if (!col){
+            //    mort = 1;
+            //}
+            
+
+            // mob sol
+            dst_mob_sol.x = 500 - position_mob_sol - compteur_position_perso;
+            if (position_mob_sol <= 200 && vers_gauche == 1){
+                position_mob_sol += 10;
+                x_mob_sol = deplacement_en_x_arriere(mouvement_sol_arriere);
+                y_mob_sol = deplacement_en_y_arriere(mouvement_sol_arriere);
+                src_mob_sol.x = x_mob_sol;
+                src_mob_sol.y = y_mob_sol;
+                mouvement_sol_arriere ++;
+                mouvement_sol_avant = 0;
+            }
+            else if (position_mob_sol >= 0 && vers_gauche == 0){
+                position_mob_sol -= 10;
+                x_mob_sol = deplacement_en_x_avant(mouvement_sol_avant);
+                y_mob_sol = deplacement_en_y_avant(mouvement_sol_avant);
+                src_mob_sol.x = x_mob_sol;
+                src_mob_sol.y = y_mob_sol;
+                mouvement_sol_avant ++;
+                mouvement_sol_arriere = 0;
+            }
+            else if (vers_gauche == 1){
+                vers_gauche = 0;
+            }
+            else{
+                vers_gauche = 1;
+            }
+            SDL_RenderCopy(renderer, texture_mob_sol, &src_mob_sol, &dst_mob_sol);
+
+
+
             //mobs volants
                 //1er mob volant 
             dst_mob_volant.x = 600 - compteur_position_perso; // Pour que le mob volant reste sur LA MÊME ligne verticale quand le perso bouge
@@ -570,38 +590,10 @@ int main(int argc, char *argv[]){
                 vers_le_haut2 = 1;
             }
             SDL_RenderCopy(renderer, texture_mob_volant, &src_mob_volant, &dst_mob_volant2);
-
             //fin mobs volants
 
 
-            int col = collision(&dst_perso, &mob1Rect);
-            //printf("attaque_avant_arriere = %d col = %d\n", attaque_avant_arriere,col);
-
-
-            if (col == 2 ){
-                if (attaque_avant_arriere==1){
-                    SDL_DestroyTexture(mob1.texture);    
-                }
-                /*else {
-                    printf("mort\n");
-                }*/
-            }
-            else if(col ==1){
-                if (attaque_avant_arriere==2){
-                    SDL_DestroyTexture(mob1.texture);    
-                }
-                /*else{
-                    printf("mort\n");
-                }*/
-            }
-            /*else if (col !=0){
-                printf("mort\n");
-            }*/
-
-            //else if (!col){
-            //    mort = 1;
-            //}
-        }
+        } // fin if affiche == 3
 
         collision_sol = false;
         for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
@@ -631,9 +623,7 @@ int main(int argc, char *argv[]){
 
             //Ajoute l'image du perso (qu'on a MIS DANS NOTRE TEXTURE) au renderer
             SDL_Rect src_perso = {x, y, 100, 100}; // par rapport à notre image, ici on dit qu'il part des coordonnées (x,y) et qu'il prend 100 pixels en largeur et 100 pixels en hauteur (c'est par rapport à la taille de l'image totale)
-            SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso); // on copie notre texture dans le renderer, en prenant en compte les coordonnées de src et dst
-            //le perso est devant le carré rouge, car on a d'abord fait SDL_RenderFillRect, puis SDL_RenderCopy
-            
+            SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso); // on copie notre texture dans le renderer, en prenant en compte les coordonnées de src et dst            
         }
 
        
