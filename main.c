@@ -600,8 +600,8 @@ int main(int argc, char *argv[]){
                 jump_avant_arriere = 0;
             }
 
-            else{ // le perso descend de 30 pixels
-                dst_perso.y += 30;
+            else{ // le perso descend de 50 pixels
+                dst_perso.y += 50;
             }
 
             if (mouvement_arriere == 0){
