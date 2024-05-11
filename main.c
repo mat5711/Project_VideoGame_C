@@ -155,7 +155,7 @@ int main(int argc, char *argv[]){
     SDL_Texture* tex_button_niveau4 = load_texture(renderer, "static/PP2I_image.webp");
     SDL_Texture* tex_go_back_boutton = load_texture(renderer, "static/PP2I_image.webp");
 
-    SDL_Surface* nb_map_surface = IMG_Load("static/Niveaux/niveau1.png");
+    SDL_Surface* nb_map_surface = IMG_Load("static/Niveaux/niveau4.png");
     SDL_Texture* tex_map = SDL_CreateTextureFromSurface(renderer, nb_map_surface);
     Uint32* pixels = (Uint32*)nb_map_surface->pixels;
     
@@ -820,6 +820,7 @@ int main(int argc, char *argv[]){
             xpos_map = 200;
             dst_perso.y = 960-350;
             mort = 0;
+            compteur_position_perso = 0; //on remet à 0 le compteur de la position du perso, pour réinitialiser les mobs
             //refait vivre les mobs
             nb_mort+=1;
             reload_mob=1;
