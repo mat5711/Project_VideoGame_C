@@ -31,11 +31,12 @@ SDL_Rect go_back_boutton_dst = {1400, 850, 50,50 };
 
 extern const int screen_width,scren_height; //taille de la fenetre
 
-SDL_Rect dst_perso = {1500/2-135, 960-350, 200, 200}; // correspond au coordonnées en (x,y) du perso sur la map et de sa taille (largeur, hauteur)
+SDL_Rect dst_perso = {1500/2-135, 610, 200, 200}; // correspond au coordonnées en (x,y) du perso sur la map et de sa taille (largeur, hauteur)
 
 
 
 int main(int argc, char *argv[]){
+
 
     int *List_x_jump_avant = NULL;
     int *List_y_jump_avant = NULL;
@@ -84,6 +85,8 @@ int main(int argc, char *argv[]){
     int jump_status = 0; // vaut 1 si le perso saute
     int j = 0;
     int jump_avant_arriere = 0; //vaut 1 si le saut est vers l'avant et 2 si le saut est en arriere
+    int en_chute = 0; //vaut 1 si le perso est en chute et 0 sinon
+
 
     int attaque_status = 0; //vaut 1 si le perso attaque
     int attaque_avant_arriere = 0; //vaut 1 si l'attaque est vers l'avant et 2 si l'attaque est en arriere
@@ -155,10 +158,7 @@ int main(int argc, char *argv[]){
     SDL_Surface* nb_map_surface = IMG_Load("static/Niveaux/niveau1.png");
     SDL_Texture* tex_map = SDL_CreateTextureFromSurface(renderer, nb_map_surface);
     Uint32* pixels = (Uint32*)nb_map_surface->pixels;
-
-
     
-
     int xpos_map = 200;
     SDL_Rect map_src = {xpos_map, 0, 1500, 960};
 
@@ -456,70 +456,6 @@ int main(int argc, char *argv[]){
                 }            
             }
 
-            // Mob code de Manu
-
-            if (reload_mob==1 || true){ // charge tous les mobs
-            //Création du mob
-            SDL_Surface* img_mob = IMG_Load("static/Personnages/base.png"); //charge l'image du mob
-            SDL_Texture* texture_mob1 = SDL_CreateTextureFromSurface(renderer, img_mob); //crée une texture a partir de l'image du mob
-            Mob mob1 = {0, 200, texture_mob1}; //sprit et position du mob
-            SDL_FreeSurface(img_mob);
-            SDL_Rect src_mob = {sprite_x, sprite_y, 100, 100};
-            SDL_RenderCopy(renderer, mob1.texture, &src_mob, &mob1Rect);  
-            reload_mob=0; //empeche de recharger les mobs
-            }
-            //gere le deplacement du mob
-            Mob mob1 = {0, 200, texture_mob1}; //sprit et position du mob
-            if (direction_mob1) {
-                mob1Rect.x += speed_mob1;
-                if (mob1Rect.x >= 1500) {// coordonnée ou le mob change de direction
-                    direction_mob1 = false;
-                    incrementation_mob1=0;
-                }
-                sprite_x = deplacement_en_x_avant(incrementation_mob1);
-                sprite_y = deplacement_en_y_avant(incrementation_mob1);
-                incrementation_mob1++;
-                } 
-            else {
-                mob1Rect.x -= speed_mob1;
-                if (mob1Rect.x <= 200) {// coordonnée ou le mob change de direction
-                    direction_mob1 = true;
-                    incrementation_mob1=0;
-                }
-                sprite_x = deplacement_en_x_arriere(incrementation_mob1);
-                sprite_y = deplacement_en_y_arriere(incrementation_mob1);
-                incrementation_mob1++;
-            }
-            
-
-            int col = collision(&dst_perso, &mob1Rect);
-            //printf("attaque_avant_arriere = %d col = %d\n", attaque_avant_arriere,col);
-
-
-            if (col == 2 ){
-                if (attaque_avant_arriere==1){
-                    SDL_DestroyTexture(mob1.texture);    
-                }
-                /*else {
-                    printf("mort\n");
-                }*/
-            }
-            else if(col ==1){
-                if (attaque_avant_arriere==2){
-                    SDL_DestroyTexture(mob1.texture);    
-                }
-                /*else{
-                    printf("mort\n");
-                }*/
-            }
-            /*else if (col !=0){
-                printf("mort\n");
-            }*/
-
-            //else if (!col){
-            //    mort = 1;
-            //}
-            
 
             // mob sol
             dst_mob_sol.x = 800 - position_mob_sol - compteur_position_perso;
@@ -550,6 +486,14 @@ int main(int argc, char *argv[]){
             SDL_RenderCopy(renderer, texture_mob_sol, &src_mob_sol, &dst_mob_sol);
 
 
+            //interaction avec le mob sol
+            int interaction_perso_mob = 0;
+            if (SDL_HasIntersection(&dst_perso, &dst_mob_sol)) {
+                interaction_perso_mob = 1;
+            }
+            else{
+                interaction_perso_mob = 0;
+            }
 
             //mobs volants
                 //1er mob volant 
@@ -595,6 +539,7 @@ int main(int argc, char *argv[]){
 
         } // fin if affiche == 3
 
+ 
         collision_sol = false;
         for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
             int y = dst_perso.y + dst_perso.h-46;  // y coordinate of the top side
@@ -618,19 +563,63 @@ int main(int argc, char *argv[]){
 
 
         
-        //gerer deplacement du perso 
-        if (affiche == 3 && !jump_status && !attaque_status ){
 
-            //Ajoute l'image du perso (qu'on a MIS DANS NOTRE TEXTURE) au renderer
-            SDL_Rect src_perso = {x, y, 100, 100}; // par rapport à notre image, ici on dit qu'il part des coordonnées (x,y) et qu'il prend 100 pixels en largeur et 100 pixels en hauteur (c'est par rapport à la taille de l'image totale)
-            SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso); // on copie notre texture dans le renderer, en prenant en compte les coordonnées de src et dst            
+
+
+    //gère la chute du perso
+        if (collision_sol == false && !jump_status){
+            en_chute = 1;
         }
 
-       
-        if (!collision_sol && !jump_status){ //si le perso n'est pas sur le sol et qu'il ne saute pas il tombe
-            dst_perso.y += 50; //tombe de 50 pixels
+        if (en_chute && dst_perso.y <= 760){ // CHUTE PERSO : mais qu'il ne tombe pas dans un trou, donc que sa hauteur est plus petite que 760 qui correspond au début du trou en hauteur
+            if (collision_sol == true){
+                while(collision_sol == true){
+                    collision_sol = false;
+                    dst_perso.y -= 1;
+                    for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
+                        int y = dst_perso.y + dst_perso.h-46;  // y coordinate of the top side
+                        Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
+                        Uint8 r, g, b;
+                        SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);  //recupere les valeurs r,g,b du pixel
+                        if (r==1 && g==1 && b==1){
+                            collision_sol = true;
+                        }            
+                    }
+                }
+                dst_perso.y += 1;
+                en_chute = 0;
 
+                if (jump_avant_arriere == 1){
+                    x = 0;
+                    y = 0;
+                }
+                else if (jump_avant_arriere == 2){
+                    x = 400;
+                    y = 100;
+                }
+                jump_avant_arriere = 0;
+            }
+
+            else{ // le perso descend de 30 pixels
+                dst_perso.y += 30;
+            }
+
+            if (mouvement_arriere == 0){
+                x = 0;
+                y = 400;
+                SDL_Rect src_perso = {x, y, 100, 100};
+                SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
+            }
+            else{
+                x = 400;
+                y = 400;
+                SDL_Rect src_perso = {x, y, 100, 100};
+                SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
+            
+            }
         }
+        //fin de la chute du perso
+
 
 
         if (jump_status == 1){ //GÈRE LE SAUT
@@ -653,7 +642,7 @@ int main(int argc, char *argv[]){
 
             if (j==1){
                 if (collision_plafond){ //si le perso touche le plafond
-                    j=8;
+                    j=4;
                     jump_status = 0;
                 }
                 else{
@@ -662,7 +651,7 @@ int main(int argc, char *argv[]){
             }
             else if (j==2){
                 if (collision_plafond){
-                    j=8;
+                    j=4;
                     jump_status = 0;
                 }
                 else{
@@ -672,7 +661,7 @@ int main(int argc, char *argv[]){
             }
             else if (j==3){
                 if (collision_plafond){
-                    j=8;
+                    j=4;
                     jump_status = 0;
                 }
                 else{
@@ -680,49 +669,7 @@ int main(int argc, char *argv[]){
                 }
 
             }
-            else if (j==4){
-                if (collision_sol){
-                    j=8;
-
-                }
-                else{
-                dst_perso.y += 50;
-                }
-
-
-            }
-            else if (j==5){
-                if (collision_sol){
-                    j=8;
-                }
-                else{
-                dst_perso.y += 50;
-                }
-
-
-
-            }
-            else if (j==6){
-                if (collision_sol){
-                    j=8;
-                }
-                else{
-                dst_perso.y += 50;
-                }
-
-
-            }
-            else if (j==7){
-                if (collision_sol){
-                    j=8;
-                }
-                else{
-                dst_perso.y += 50;
-                }
-
-            }
-
-            
+                        
             
             //Remarque : pour le saut : Un bloc = 50 pixels. Attention, x et y correspondent au point en haut à gauche de l'image
                 
@@ -738,26 +685,34 @@ int main(int argc, char *argv[]){
             }
 
             SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
-            
+
             j++;
-
-            if (j == 9 || j==8){
+            
+            if (j == 4 || j == 5){ // il faut mettre j = 5 aussi car si il y a une collision avec le plafond, on met j = 4, sauf qu'ensuite on incrémente encore de 1, donc il faut qu'on ait le cas j=5 qui est quand il y a une collison avec le plafond
                 jump_status = 0;
-                if (jump_avant_arriere == 1){
-                    x = 0;
-                    y = 0;
-                }
-                else if (jump_avant_arriere == 2){
-                    x = 400;
-                    y = 100;
-                }
                 j = 0;
-                jump_avant_arriere = 0;
+                en_chute = 1;
             }
-        } // fin if du saut
 
 
-        if (attaque_status == 1 && jump_status == 0){ //gère l'attaque
+
+        } 
+        // fin du saut
+
+
+        //deplacement perso quand il ne saute pas, n'attaque pas et ne chute pas
+            //ATTENTION : L'ordre est important, ce bloc doit être après le bloc de saut et de la chute, sinon un moment on affiche plusieurs sprite en même temps
+        if (affiche == 3 && !jump_status && !attaque_status && !en_chute){ //si on est en jeu et que le perso ne saute pas et n'attaque pas
+
+            SDL_Rect src_perso = {x, y, 100, 100}; 
+            SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso); //affiche le perso quand il court            
+        }
+        //fin deplacement perso
+    
+
+
+
+        if (attaque_status == 1 && jump_status == 0 && en_chute == 0){ //gère l'attaque
             if (attaque_avant_arriere == 1){
                 x = List_x_attaque_avant[attaque];
                 y = List_y_attaque_avant[attaque];
@@ -841,8 +796,9 @@ int main(int argc, char *argv[]){
             y = 100;
         }
 
-        if (state[SDL_SCANCODE_SPACE]){
-            if (collision_sol == true ){
+
+        if (state[SDL_SCANCODE_SPACE]){ // touche espace
+            if (collision_sol == true ){ // si le perso est sur le sol, pour éviter de sauter quand on est déjà en l'air
                 jump_status = 1;
                 if (mouvement_arriere == 0){ // saut avant
                     jump_avant_arriere = 1;
@@ -853,7 +809,9 @@ int main(int argc, char *argv[]){
             }
         }
 
-        if(dst_perso.y > 760){
+    
+
+        if(dst_perso.y > 760){ // Perso tombe dans le vide, car sa hauteur est trop basse
             mort = 1;
         }   
 
