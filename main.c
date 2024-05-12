@@ -37,7 +37,6 @@ SDL_Rect dst_perso = {1500/2-135, 610, 200, 200}; // correspond au coordonnées 
 
 int main(int argc, char *argv[]){
 
-
     int *List_x_jump_avant = NULL;
     int *List_y_jump_avant = NULL;
     List_x_jump_avant = (int*)malloc(9*sizeof(int));
@@ -572,8 +571,18 @@ int main(int argc, char *argv[]){
         }
 
         if (en_chute && dst_perso.y <= 760){ // CHUTE PERSO : mais qu'il ne tombe pas dans un trou, donc que sa hauteur est plus petite que 760 qui correspond au début du trou en hauteur
-            if (collision_sol == true){
-                while(collision_sol == true){
+            dst_perso.y += 50;
+            for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
+                int y = dst_perso.y + dst_perso.h-46;  // y coordinate of the top side
+                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
+                Uint8 r, g, b;
+                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);  //recupere les valeurs r,g,b du pixel
+                if (r==1 && g==1 && b==1){
+                    collision_sol = true;
+                }   
+            }
+            if (collision_sol == true){ // on regarde si le perso est dans le sol
+                while(collision_sol == true){ // dans ce cas on remonte le perso jusqu'à ce qu'il ne touche plus le sol
                     collision_sol = false;
                     dst_perso.y -= 1;
                     for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
@@ -588,20 +597,7 @@ int main(int argc, char *argv[]){
                 }
                 dst_perso.y += 1;
                 en_chute = 0;
-
-                if (jump_avant_arriere == 1){
-                    x = 0;
-                    y = 0;
-                }
-                else if (jump_avant_arriere == 2){
-                    x = 400;
-                    y = 100;
-                }
                 jump_avant_arriere = 0;
-            }
-
-            else{ // le perso descend de 50 pixels
-                dst_perso.y += 50;
             }
 
             if (mouvement_arriere == 0){
@@ -825,7 +821,6 @@ int main(int argc, char *argv[]){
             nb_mort+=1;
             reload_mob=1;
         }
-
 
         // Mettre à jour l'affichage
         SDL_RenderPresent(renderer);
