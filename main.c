@@ -569,18 +569,16 @@ int main(int argc, char *argv[]){
             en_chute = 1;
         }
 
-        if (en_chute && dst_perso.y <= 760){ // CHUTE PERSO : mais qu'il ne tombe pas dans un trou, donc que sa hauteur est plus petite que 760 qui correspond au début du trou en hauteur
+        if (en_chute && dst_perso.y < 760){ // CHUTE PERSO : ATTENTION il faut que ce soit strictement inférieur à 760 sinon le perso sort enfaite de la fenêtre car le perso fait une taille de 200 et la map fait une taille de 960 en y, donc il doit etre inférieur à 760+200
             dst_perso.y += 50;
-            if (nb_mort < 1){
-                for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
-                    int y = dst_perso.y + dst_perso.h-46;  // y coordinate of the top side
-                    Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
-                    Uint8 r, g, b;
-                    SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);  //recupere les valeurs r,g,b du pixel
-                    if (r==1 && g==1 && b==1){
-                        collision_sol = true;
-                    }   
-                }
+            for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
+                int y = dst_perso.y + dst_perso.h-46;  // y coordinate of the top side
+                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
+                Uint8 r, g, b;
+                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);  //recupere les valeurs r,g,b du pixel
+                if (r==1 && g==1 && b==1){
+                    collision_sol = true;
+                }   
             }
             if (collision_sol == true){ // on regarde si le perso est dans le sol
                 while(collision_sol == true){ // dans ce cas on remonte le perso jusqu'à ce qu'il ne touche plus le sol
@@ -808,21 +806,19 @@ int main(int argc, char *argv[]){
 
     
 
-        if(dst_perso.y > 760){ // Perso tombe dans le vide, car sa hauteur est trop basse
+        if(dst_perso.y >= 760){ // Perso tombe dans le vide, car sa hauteur est trop basse. ATTENTION : ça doit obligatoirement être placé après le bloc if qui gère la chute
             mort = 1;
         }   
 
         if (mort ==1){
             affiche=0;
             xpos_map = 200;
-            dst_perso.y = 960-350;
+            dst_perso.y = 960-350; //ça va permettre aussi de mettre collision_sol à true
             mort = 0;
             compteur_position_perso = 0; //on remet à 0 le compteur de la position du perso, pour réinitialiser les mobs
-            //refait vivre les mobs
             nb_mort+=1;
         }
 
-        printf("nb_mort = %d\n", nb_mort);
 
         // Mettre à jour l'affichage
         SDL_RenderPresent(renderer);
