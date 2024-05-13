@@ -247,9 +247,8 @@ int main(int argc, char *argv[]){
     bool collision_sol = true; //vaut true si le perso touche le sol
 
     int perso ; //variable permettant de savoir quel perso est selectionné 1 = mathieu | 2 = ingrid | 3 = manu | 4 = thomas
-    int mort ; //variable permettant de savoir si le perso est mort 0 = non | 1 = oui
-    int nb_mort; //variable permettant de savoir combien de fois le perso est mort
-    int reload_mob = 1; //variable permettant de savoir si les mobs sont chargés 0 = non | 1 = oui
+    int mort = 0; //variable permettant de savoir si le perso est mort 0 = non | 1 = oui
+    int nb_mort = 0; //variable permettant de savoir combien de fois le perso est mort
 
 
 
@@ -572,14 +571,16 @@ int main(int argc, char *argv[]){
 
         if (en_chute && dst_perso.y <= 760){ // CHUTE PERSO : mais qu'il ne tombe pas dans un trou, donc que sa hauteur est plus petite que 760 qui correspond au début du trou en hauteur
             dst_perso.y += 50;
-            for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
-                int y = dst_perso.y + dst_perso.h-46;  // y coordinate of the top side
-                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
-                Uint8 r, g, b;
-                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);  //recupere les valeurs r,g,b du pixel
-                if (r==1 && g==1 && b==1){
-                    collision_sol = true;
-                }   
+            if (nb_mort < 1){
+                for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
+                    int y = dst_perso.y + dst_perso.h-46;  // y coordinate of the top side
+                    Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
+                    Uint8 r, g, b;
+                    SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);  //recupere les valeurs r,g,b du pixel
+                    if (r==1 && g==1 && b==1){
+                        collision_sol = true;
+                    }   
+                }
             }
             if (collision_sol == true){ // on regarde si le perso est dans le sol
                 while(collision_sol == true){ // dans ce cas on remonte le perso jusqu'à ce qu'il ne touche plus le sol
@@ -819,8 +820,9 @@ int main(int argc, char *argv[]){
             compteur_position_perso = 0; //on remet à 0 le compteur de la position du perso, pour réinitialiser les mobs
             //refait vivre les mobs
             nb_mort+=1;
-            reload_mob=1;
         }
+
+        printf("nb_mort = %d\n", nb_mort);
 
         // Mettre à jour l'affichage
         SDL_RenderPresent(renderer);
