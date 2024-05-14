@@ -618,7 +618,7 @@ int main(int argc, char *argv[]){
 
 
 
-        if (jump_status == 1){ //GÈRE LE SAUT
+        if (jump_status == 1 && affiche == 3){ //GÈRE LE SAUT
             if (attaque_status == 1){ //le perso ne peut pas attaquer pendant le saut
                 attaque_status = 0;
             }
@@ -708,7 +708,7 @@ int main(int argc, char *argv[]){
 
 
 
-        if (attaque_status == 1 && jump_status == 0 && en_chute == 0){ //gère l'attaque
+        if (attaque_status == 1 && jump_status == 0 && en_chute == 0 && affiche == 3){ //gère l'attaque
             if (attaque_avant_arriere == 1){
                 x = List_x_attaque_avant[attaque];
                 y = List_y_attaque_avant[attaque];
@@ -820,9 +820,8 @@ int main(int argc, char *argv[]){
             nb_mort+=1;
         }
 
-        printf("collision_mur_droit = %d\n", collision_mur_droit);
-        printf("xpos_map = %d\n", xpos_map);
 
+        printf("en_chute = %d\n", en_chute);
         // Mettre à jour l'affichage
         SDL_RenderPresent(renderer);
         SDL_Delay(80); 
