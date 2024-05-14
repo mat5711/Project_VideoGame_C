@@ -266,6 +266,7 @@ int main(int argc, char *argv[]){
                     collision_mur_gauche = true;
                 }    
             }
+
             collision_mur_droit = false;
             for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-46; y++) { //parcours les pixels de la hitbox du perso en y
                 int x = dst_perso.x + dst_perso.w +xpos_map-50;  // coordonnée x du coté droit de la hitbox
@@ -277,6 +278,7 @@ int main(int argc, char *argv[]){
                     collision_mur_droit = true; 
                 }
             }
+
             
             collision_sol = false;
             for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
@@ -409,7 +411,7 @@ int main(int argc, char *argv[]){
                 else if (r == 193 && g == 171 && b == 73 && perso == 4){
                     mort = 1;
                 }
-                else if (r == 62 && g == 62 && b == 204&& perso == 2){
+                else if (r == 62 && g == 62 && b == 204 && perso == 2){
                     mort = 1;
                 }       
             }
@@ -481,7 +483,10 @@ int main(int argc, char *argv[]){
             else{
                 vers_gauche = 1;
             }
+            
             SDL_RenderCopy(renderer, texture_mob_sol, &src_mob_sol, &dst_mob_sol);
+
+            
 
 
             //interaction avec le mob sol
@@ -539,11 +544,12 @@ int main(int argc, char *argv[]){
 
  
         collision_sol = false;
-        for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
+        for (int x = dst_perso.x+xpos_map+85; x < dst_perso.x + dst_perso.w+xpos_map-85; x++) { //parcours les pixels de la hitbox du perso en x
             int y = dst_perso.y + dst_perso.h-46;  // y coordinate of the top side
             Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel 
             Uint8 r, g, b;
             SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);  //recupere les valeurs r,g,b du pixel
+            
             if (r==1 && g==1 && b==1){//si le pixel est blanc
                 collision_sol = true;
             }            
