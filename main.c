@@ -255,40 +255,6 @@ int main(int argc, char *argv[]){
     while (running) {  //boucle d'evenement
         while (SDL_PollEvent(&event) != 0) {  //recupere les evenements
 
-            collision_mur_gauche = false;
-            for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-46; y++) { //parcours les pixels de la hitbox du perso en y
-                int x = dst_perso.x +xpos_map+50;  // coordonnée x du coté gauche de la hitbox
-                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
-
-                Uint8 r, g, b;
-                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //recupere les valeurs r,g,b du pixel
-                if (r==1 && g==1 && b==1){
-                    collision_mur_gauche = true;
-                }    
-            }
-            collision_mur_droit = false;
-            for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-46; y++) { //parcours les pixels de la hitbox du perso en y
-                int x = dst_perso.x + dst_perso.w +xpos_map-50;  // coordonnée x du coté droit de la hitbox
-                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
-
-                Uint8 r, g, b;
-                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //recupere les valeurs r,g,b du pixel
-                if (r==1 && g==1 && b==1){
-                    collision_mur_droit = true; 
-                }
-            }
-            
-            collision_sol = false;
-            for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
-                int y = dst_perso.y + dst_perso.h-46;  // y coordinate of the top side
-                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
-                Uint8 r, g, b;
-                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);  //recupere les valeurs r,g,b du pixel
-                if (r==1 && g==1 && b==1){
-                    collision_sol = true;
-                }            
-            }
-
             if (event.type == SDL_QUIT) { // appui sur la croix de la fenêtre
                 running = 0;
             }
@@ -392,6 +358,41 @@ int main(int argc, char *argv[]){
 
 
         if (affiche == 3){
+
+
+            collision_mur_gauche = false;
+            for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-46; y++) { //parcours les pixels de la hitbox du perso en y
+                int x = dst_perso.x +xpos_map+50;  // coordonnée x du coté gauche de la hitbox
+                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
+
+                Uint8 r, g, b;
+                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //recupere les valeurs r,g,b du pixel
+                if (r==1 && g==1 && b==1){
+                    collision_mur_gauche = true;
+                }    
+            }
+            collision_mur_droit = false;
+            for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-46; y++) { //parcours les pixels de la hitbox du perso en y
+                int x = dst_perso.x + dst_perso.w +xpos_map-50;  // coordonnée x du coté droit de la hitbox
+                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
+
+                Uint8 r, g, b;
+                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //recupere les valeurs r,g,b du pixel
+                if (r==1 && g==1 && b==1){
+                    collision_mur_droit = true; 
+                }
+            }
+            
+            collision_sol = false;
+            for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
+                int y = dst_perso.y + dst_perso.h-46;  // y coordinate of the top side
+                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
+                Uint8 r, g, b;
+                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);  //recupere les valeurs r,g,b du pixel
+                if (r==1 && g==1 && b==1){
+                    collision_sol = true;
+                }            
+            }
 
             //meurt si il y a des pics a droite
             for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-47; y++) { //parcours les pixels de la hitbox du perso en y
@@ -819,6 +820,8 @@ int main(int argc, char *argv[]){
             nb_mort+=1;
         }
 
+        printf("collision_mur_droit = %d\n", collision_mur_droit);
+        printf("xpos_map = %d\n", xpos_map);
 
         // Mettre à jour l'affichage
         SDL_RenderPresent(renderer);
