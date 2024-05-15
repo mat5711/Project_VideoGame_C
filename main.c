@@ -214,6 +214,7 @@ int main(int argc, char *argv[]){
     int vers_le_haut2 = 0; //ce mob commence par descendre donc
 
         //mob sol
+    int mob_sol = 1;
     SDL_Surface* img_mob_sol = IMG_Load("static/Mobs/crabe.png");
     SDL_Texture* texture_mob_sol = SDL_CreateTextureFromSurface(renderer, img_mob_sol);
     SDL_FreeSurface(img_mob_sol);
@@ -254,42 +255,6 @@ int main(int argc, char *argv[]){
 
     while (running) {  //boucle d'evenement
         while (SDL_PollEvent(&event) != 0) {  //recupere les evenements
-
-            collision_mur_gauche = false;
-            for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-46; y++) { //parcours les pixels de la hitbox du perso en y
-                int x = dst_perso.x +xpos_map+50;  // coordonnée x du coté gauche de la hitbox
-                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
-
-                Uint8 r, g, b;
-                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //recupere les valeurs r,g,b du pixel
-                if (r==1 && g==1 && b==1){
-                    collision_mur_gauche = true;
-                }    
-            }
-
-            collision_mur_droit = false;
-            for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-46; y++) { //parcours les pixels de la hitbox du perso en y
-                int x = dst_perso.x + dst_perso.w +xpos_map-50;  // coordonnée x du coté droit de la hitbox
-                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
-
-                Uint8 r, g, b;
-                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //recupere les valeurs r,g,b du pixel
-                if (r==1 && g==1 && b==1){
-                    collision_mur_droit = true; 
-                }
-            }
-
-            
-            collision_sol = false;
-            for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
-                int y = dst_perso.y + dst_perso.h-46;  // y coordinate of the top side
-                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
-                Uint8 r, g, b;
-                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);  //recupere les valeurs r,g,b du pixel
-                if (r==1 && g==1 && b==1){
-                    collision_sol = true;
-                }            
-            }
 
             if (event.type == SDL_QUIT) { // appui sur la croix de la fenêtre
                 running = 0;
@@ -395,6 +360,41 @@ int main(int argc, char *argv[]){
 
         if (affiche == 3){
 
+
+            collision_mur_gauche = false;
+            for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-46; y++) { //parcours les pixels de la hitbox du perso en y
+                int x = dst_perso.x +xpos_map+50;  // coordonnée x du coté gauche de la hitbox
+                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
+
+                Uint8 r, g, b;
+                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //recupere les valeurs r,g,b du pixel
+                if (r==1 && g==1 && b==1){
+                    collision_mur_gauche = true;
+                }    
+            }
+            collision_mur_droit = false;
+            for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-46; y++) { //parcours les pixels de la hitbox du perso en y
+                int x = dst_perso.x + dst_perso.w +xpos_map-50;  // coordonnée x du coté droit de la hitbox
+                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
+
+                Uint8 r, g, b;
+                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //recupere les valeurs r,g,b du pixel
+                if (r==1 && g==1 && b==1){
+                    collision_mur_droit = true; 
+                }
+            }
+            
+            collision_sol = false;
+            for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
+                int y = dst_perso.y + dst_perso.h-46;  // y coordinate of the top side
+                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
+                Uint8 r, g, b;
+                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);  //recupere les valeurs r,g,b du pixel
+                if (r==1 && g==1 && b==1){
+                    collision_sol = true;
+                }            
+            }
+
             //meurt si il y a des pics a droite
             for (int y = dst_perso.y; y < dst_perso.y + dst_perso.h-47; y++) { //parcours les pixels de la hitbox du perso en y
                 int x = dst_perso.x +xpos_map+50;  // coordonnée x du coté gauche de la hitbox
@@ -458,6 +458,7 @@ int main(int argc, char *argv[]){
 
 
             // mob sol
+            if (mob_sol == 1){
             dst_mob_sol.x = 800 - position_mob_sol - compteur_position_perso;
             if (position_mob_sol <= 200 && vers_gauche == 1){
                 position_mob_sol += 10;
@@ -484,7 +485,21 @@ int main(int argc, char *argv[]){
                 vers_gauche = 1;
             }
             
+            
             SDL_RenderCopy(renderer, texture_mob_sol, &src_mob_sol, &dst_mob_sol);
+            
+
+            //collsion avec le mob sol et attaque
+            if (collision(&dst_perso, &dst_mob_sol) && !attaque_status){
+                mort = 1;
+            } 
+            else if (attaque_avant_arriere == 1 && collision(&dst_perso, &dst_mob_sol)==1){
+                mob_sol=0;
+            }
+            else if (attaque_avant_arriere == 2 && collision(&dst_perso, &dst_mob_sol)==2){
+                mob_sol=0;
+            }
+            }   
 
             
 
@@ -823,6 +838,8 @@ int main(int argc, char *argv[]){
             mort = 0;
             compteur_position_perso = 0; //on remet à 0 le compteur de la position du perso, pour réinitialiser les mobs
             nb_mort+=1;
+            mob_sol = 1;
+            
         }
 
 

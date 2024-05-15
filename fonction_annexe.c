@@ -97,11 +97,11 @@ int collision(SDL_Rect* rect1, SDL_Rect* rect2){
         return 0;
     }
     // Collision à gauche
-    else if (rect1->x < rect2->x + rect2->w) {
+    else if (rect1->x +rect1->w > rect2->x +85 && rect1->x +rect1->w < rect2->x +200 && rect1->y + rect1->h -100 > rect2->y) {
         return 1;
     }
     // Collision à droite
-    else if (rect1->x + rect1->w +100 > rect2->x ) {
+    else if (rect2->x +rect2->w > rect1->x +85 && rect2->x +rect2->w < rect1->x +200 && rect1->y + rect1->h -100 > rect2->y) {
         return 2;
     }
     //// Collision en bas
@@ -112,5 +112,6 @@ int collision(SDL_Rect* rect1, SDL_Rect* rect2){
     //else if (rect1->y < rect2->y + rect2->h && rect1->y + rect1->h > rect2->y + rect2->h) {
     //    return 4;
     //}
+    return 0;
 }
 
