@@ -459,7 +459,7 @@ int main(int argc, char *argv[]){
 
             // mob sol
             if (mob_sol == 1){
-            dst_mob_sol.x = 800 - position_mob_sol - compteur_position_perso;
+            dst_mob_sol.x = 2500 - position_mob_sol - compteur_position_perso;
             if (position_mob_sol <= 200 && vers_gauche == 1){
                 position_mob_sol += 10;
                 x_mob_sol = deplacement_x_mob_sol_arriere(mouvement_sol_arriere);
