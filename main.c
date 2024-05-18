@@ -187,20 +187,9 @@ int main(int argc, char *argv[]){
     SDL_FreeSurface(tmp4);
 
 
-    int speed_mob1 = 10;
-    SDL_Surface* img_mob = IMG_Load("static/base.png");
-    SDL_Texture* texture_mob1 = SDL_CreateTextureFromSurface(renderer, img_mob);
-    SDL_FreeSurface(img_mob);
-    bool direction_mob1 = true; //true vas a droite en avant et false vas a gauche en arriere
-    SDL_Rect mob1Rect={1500/2-135+500, 960-350, 100, 100}; // hitbox du mob
-    int sprite_x = 0; // coordonée du spirte du mobe equivalent de x pour le joueur
-    int sprite_y = 0; // coordonée du spirte du mobe equivalent de y pour le joueur
-    int incrementation_mob1 = 0;  // gere la course du sprite du mob equivalent mouvement_avant pour le joueur
-
-
 
     //MOB : 
-        //variable utile pour tous les mobs
+        //variable utile POUR TOUS LES MOBS
     int compteur_position_perso = 0; // Pour faire en sorte que le mob se déplace avec la map
 
         //mobs volants
@@ -215,12 +204,12 @@ int main(int argc, char *argv[]){
     int hauteur_mob_volant = 0; //Pour faire varier la hauteur du mob volant, va de 0 à 300 (on enlève cette hauteur à la position initiale du mob volant)
     int vers_le_haut = 1; // vaut 0 si le mob est en train de descendre et 1 si le mob est en train de monter
     int mob_volant = 1; //vaut 1 si le mob est présent et 0 sinon, permet donc de 'tuer' le mob
-    int hauteur_mob_volant2 = 250; //pour faire varier la hauteur du mob, varie entre 0 et 300
-    SDL_Rect dst_mob_volant2 = {0, 0, 100, 100};   
+    int hauteur_mob_volant2 = 250; //pour faire varier la hauteur du mob, varie entre 0 et 300  
     int vers_le_haut2 = 0; //ce mob commence donc par descendre
     int mob_volant2 = 1; //vaut 1 si le mob est présent et 0 sinon, permet donc de 'tuer' le mob
     
     SDL_Rect dst_mob_volant_collision = {0, 0, 100, 85}; //hitbox du mob volant, on n'affiche pas ce rectangle, on le prend simplement plus petit pour réduire la hitbox quand on test les collisions avec les mobs volants
+            //on utilise ce même rectangle POUR TOUS LES MOBS VOLANTS, on modifie directement les coordonnées en x et y directement dans chaque if de chaque mob volant   
         //fin mobs volants
 
 
@@ -254,11 +243,10 @@ int main(int argc, char *argv[]){
 
     const Uint8 *state = SDL_GetKeyboardState(NULL);
 
-    bool collision_pic = false; //vaut true si le perso touche un pic
     bool collision_plafond = false; //vaut true si le perso touche le plafond
     bool collision_sol = true; //vaut true si le perso touche le sol
 
-    int perso ; //variable permettant de savoir quel perso est selectionné 1 = mathieu | 2 = ingrid | 3 = manu | 4 = thomas
+    int perso = 0; //variable permettant de savoir quel perso est selectionné 1 = mathieu | 2 = ingrid | 3 = manu | 4 = thomas
     int mort = 0; //variable permettant de savoir si le perso est mort 0 = non | 1 = oui
     int nb_mort = 0; //variable permettant de savoir combien de fois le perso est mort
 
