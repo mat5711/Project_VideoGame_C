@@ -203,7 +203,7 @@ int main(int argc, char *argv[]){
         //variable utile pour tous les mobs
     int compteur_position_perso = 0; // Pour faire en sorte que le mob se déplace avec la map
 
-        //mob volant
+        //mobs volants
     SDL_Surface* img_mob_volant = IMG_Load("static/Mobs/ballon.png");
     SDL_Texture* texture_mob_volant = SDL_CreateTextureFromSurface(renderer, img_mob_volant);
     SDL_FreeSurface(img_mob_volant);
@@ -214,12 +214,16 @@ int main(int argc, char *argv[]){
     SDL_Rect dst_mob_volant = {0, 0, 100, 100}; //Rappel : correspond à l'endroit sur la map où l'on affiche src_mob_volant
     int hauteur_mob_volant = 0; //Pour faire varier la hauteur du mob volant, va de 0 à 300 (on enlève cette hauteur à la position initiale du mob volant)
     int vers_le_haut = 1; // vaut 0 si le mob est en train de descendre et 1 si le mob est en train de monter
+    int mob_volant = 1; //vaut 1 si le mob est présent et 0 sinon, permet donc de 'tuer' le mob
     int hauteur_mob_volant2 = 250; //pour faire varier la hauteur du mob, varie entre 0 et 300
     SDL_Rect dst_mob_volant2 = {0, 0, 100, 100};   
-    int vers_le_haut2 = 0; //ce mob commence par descendre donc
+    int vers_le_haut2 = 0; //ce mob commence donc par descendre
+    int mob_volant2 = 1; //vaut 1 si le mob est présent et 0 sinon, permet donc de 'tuer' le mob
+        //fin mobs volants
+
 
         //mob sol
-    int mob_sol = 1;
+    int mob_sol = 1; //vaut 1 si le mob est présent et 0 sinon, permet donc de 'tuer' le mob
     SDL_Surface* img_mob_sol = IMG_Load("static/Mobs/crabe.png");
     SDL_Texture* texture_mob_sol = SDL_CreateTextureFromSurface(renderer, img_mob_sol);
     SDL_FreeSurface(img_mob_sol);
@@ -466,101 +470,112 @@ int main(int argc, char *argv[]){
 
             // mob sol
             if (mob_sol == 1){
-            dst_mob_sol.x = 2500 - position_mob_sol - compteur_position_perso;
-            if (position_mob_sol <= 200 && vers_gauche == 1){
-                position_mob_sol += 10;
-                x_mob_sol = deplacement_x_mob_sol_arriere(mouvement_sol_arriere);
-                y_mob_sol = deplacement_y_mob_sol_arriere(mouvement_sol_arriere);
-                src_mob_sol.x = x_mob_sol;
-                src_mob_sol.y = y_mob_sol;
-                mouvement_sol_arriere ++;
-                mouvement_sol_avant = 0;
-            }
-            else if (position_mob_sol >= 0 && vers_gauche == 0){
-                position_mob_sol -= 10;
-                x_mob_sol = deplacement_x_mob_sol_avant(mouvement_sol_avant);
-                y_mob_sol = deplacement_y_mob_sol_avant(mouvement_sol_avant);
-                src_mob_sol.x = x_mob_sol;
-                src_mob_sol.y = y_mob_sol;
-                mouvement_sol_avant ++;
-                mouvement_sol_arriere = 0;
-            }
-            else if (vers_gauche == 1){
-                vers_gauche = 0;
-            }
-            else{
-                vers_gauche = 1;
-            }
-            
-            
-            SDL_RenderCopy(renderer, texture_mob_sol, &src_mob_sol, &dst_mob_sol);
-            
+                dst_mob_sol.x = 2500 - position_mob_sol - compteur_position_perso;
+                if (position_mob_sol <= 200 && vers_gauche == 1){
+                    position_mob_sol += 10;
+                    x_mob_sol = deplacement_x_mob_sol_arriere(mouvement_sol_arriere);
+                    y_mob_sol = deplacement_y_mob_sol_arriere(mouvement_sol_arriere);
+                    src_mob_sol.x = x_mob_sol;
+                    src_mob_sol.y = y_mob_sol;
+                    mouvement_sol_arriere ++;
+                    mouvement_sol_avant = 0;
+                }
+                else if (position_mob_sol >= 0 && vers_gauche == 0){
+                    position_mob_sol -= 10;
+                    x_mob_sol = deplacement_x_mob_sol_avant(mouvement_sol_avant);
+                    y_mob_sol = deplacement_y_mob_sol_avant(mouvement_sol_avant);
+                    src_mob_sol.x = x_mob_sol;
+                    src_mob_sol.y = y_mob_sol;
+                    mouvement_sol_avant ++;
+                    mouvement_sol_arriere = 0;
+                }
+                else if (vers_gauche == 1){
+                    vers_gauche = 0;
+                }
+                else{
+                    vers_gauche = 1;
+                }
+                
+                
+                SDL_RenderCopy(renderer, texture_mob_sol, &src_mob_sol, &dst_mob_sol);
+                
 
-            //collsion avec le mob sol et attaque
-            if (collision(&dst_perso, &dst_mob_sol) && !attaque_status){
-                mort = 1;
+                //collsion avec le mob sol et attaque
+                if (collision(&dst_perso, &dst_mob_sol) && !attaque_status){
+                    mort = 1;
+                } 
+                else if (attaque_status == 1 && collision(&dst_perso, &dst_mob_sol)==1){
+                    mob_sol=0;
+                }
             } 
-            else if (attaque_avant_arriere == 1 && collision(&dst_perso, &dst_mob_sol)==1){
-                mob_sol=0;
-            }
-            else if (attaque_avant_arriere == 2 && collision(&dst_perso, &dst_mob_sol)==2){
-                mob_sol=0;
-            }
-            }   
-
-            
-
-
-            //interaction avec le mob sol
-            int interaction_perso_mob = 0;
-            if (SDL_HasIntersection(&dst_perso, &dst_mob_sol)) {
-                interaction_perso_mob = 1;
-            }
-            else{
-                interaction_perso_mob = 0;
-            }
+            //fin mob sol
 
             //mobs volants
-                //1er mob volant 
-            dst_mob_volant.x = 600 - compteur_position_perso; // Pour que le mob volant reste sur LA MÊME ligne verticale quand le perso bouge
-            dst_mob_volant.y = 960-350-hauteur_mob_volant;
+            //ces 5 lignes doivent être EN DEHORS DES IF mob_volant == 1, car commun pour tous les mobs volants
             x_mob_volant = deplacement_x_mob_volant(compteur_volant);
             y_mob_volant = deplacement_y_mob_volant(compteur_volant);
             src_mob_volant.x = x_mob_volant;
             src_mob_volant.y = y_mob_volant;
             compteur_volant++;
-            if (hauteur_mob_volant < 300 && vers_le_haut == 1){
-                hauteur_mob_volant += 10;
-            }
-            else if (hauteur_mob_volant >= 0 && vers_le_haut == 0){
-                hauteur_mob_volant -= 10;
-            }
-            else if (vers_le_haut == 1){
-                vers_le_haut = 0;
-            }
-            else{
-                vers_le_haut = 1;
-            }
-            SDL_RenderCopy(renderer, texture_mob_volant, &src_mob_volant, &dst_mob_volant);
-            
-                //2ème mob volant
-            dst_mob_volant2.x = 800 - compteur_position_perso;
-            dst_mob_volant2.y = 960-350-hauteur_mob_volant2;
-            if (hauteur_mob_volant2 < 300 && vers_le_haut2 == 1){
-                hauteur_mob_volant2 += 10;
-            }
-            else if (hauteur_mob_volant2 >= 0 && vers_le_haut2 == 0){
-                hauteur_mob_volant2 -= 10;
-            }
-            else if (vers_le_haut2 == 1){
-                vers_le_haut2 = 0;
-            }
-            else{
-                vers_le_haut2 = 1;
-            }
-            SDL_RenderCopy(renderer, texture_mob_volant, &src_mob_volant, &dst_mob_volant2);
-            //fin mobs volants
 
+
+            if (mob_volant == 1){ //on regarde si le mob volant numéro 1 est en vie
+                    //1er mob volant
+                dst_mob_volant.x = 600 - compteur_position_perso; // Pour que le mob volant reste sur LA MÊME ligne verticale quand le perso bouge
+                dst_mob_volant.y = 960-350-hauteur_mob_volant;
+                if (hauteur_mob_volant < 300 && vers_le_haut == 1){
+                    hauteur_mob_volant += 10;
+                }
+                else if (hauteur_mob_volant >= 0 && vers_le_haut == 0){
+                    hauteur_mob_volant -= 10;
+                }
+                else if (vers_le_haut == 1){
+                    vers_le_haut = 0;
+                }
+                else{
+                    vers_le_haut = 1;
+                }
+                SDL_RenderCopy(renderer, texture_mob_volant, &src_mob_volant, &dst_mob_volant);
+            
+                //collision avec le mob volant et attaque
+                if (collision(&dst_perso, &dst_mob_volant) != 0 && !attaque_status){ //attention il n'y a pas de collision lorsque la fonction collision renvoie 0
+                    mort = 1;
+                } 
+                else if (attaque_status == 1 && collision(&dst_perso, &dst_mob_volant) != 0){
+                    mob_volant=0;
+                }
+                    //fin mob volant 1
+            }
+
+                //2ème mob volant
+            if (mob_volant2 == 1){ //on regarde si le mob volant numéro 2 est en vie
+                dst_mob_volant2.x = 800 - compteur_position_perso;
+                dst_mob_volant2.y = 960-350-hauteur_mob_volant2;
+                if (hauteur_mob_volant2 < 300 && vers_le_haut2 == 1){
+                    hauteur_mob_volant2 += 10;
+                }
+                else if (hauteur_mob_volant2 >= 0 && vers_le_haut2 == 0){
+                    hauteur_mob_volant2 -= 10;
+                }
+                else if (vers_le_haut2 == 1){
+                    vers_le_haut2 = 0;
+                }
+                else{
+                    vers_le_haut2 = 1;
+                }
+                SDL_RenderCopy(renderer, texture_mob_volant, &src_mob_volant, &dst_mob_volant2);  
+                
+                //collision avec le mob volant 2 et attaque
+                if (collision(&dst_perso, &dst_mob_volant2) != 0 && !attaque_status){ //attention il n'y a pas de collision lorsque la fonction collision renvoie 0
+                    mort = 1;
+                } 
+                else if (attaque_status == 1 && collision(&dst_perso, &dst_mob_volant2) != 0){
+                    mob_volant2=0;
+                }
+                //fin mob volant 2
+
+            }
+            //fin mobs volants
 
         } // fin if affiche == 3
 
@@ -846,11 +861,11 @@ int main(int argc, char *argv[]){
             compteur_position_perso = 0; //on remet à 0 le compteur de la position du perso, pour réinitialiser les mobs
             nb_mort+=1;
             mob_sol = 1;
+            mob_volant = 1;
+            mob_volant2 = 1;
             
         }
 
-
-        printf("en_chute = %d\n", en_chute);
         // Mettre à jour l'affichage
         SDL_RenderPresent(renderer);
         SDL_Delay(80); 
