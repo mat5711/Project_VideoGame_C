@@ -555,11 +555,11 @@ int main(int argc, char *argv[]){
 
                 //2ème mob volant
             if (mob_volant2 == 1){ //on regarde si le mob volant numéro 2 est en vie
-                dst_mob_volant2.x = 800 - compteur_position_perso;
-                dst_mob_volant2.y = 960-350-hauteur_mob_volant2;
+                dst_mob_volant.x = 800 - compteur_position_perso;
+                dst_mob_volant.y = 960-350-hauteur_mob_volant2; // ATTENTION : ici il faut mettre la hauteur mob volant qui correspond au numéro du bon mob
 
-                dst_mob_volant_collision.x = dst_mob_volant2.x;
-                dst_mob_volant_collision.y = dst_mob_volant2.y-40; // on améliore la hit box du mob volant
+                dst_mob_volant_collision.x = dst_mob_volant.x;
+                dst_mob_volant_collision.y = dst_mob_volant.y-40; // on améliore la hit box du mob volant
                 
                 if (hauteur_mob_volant2 < 300 && vers_le_haut2 == 1){
                     hauteur_mob_volant2 += 10;
@@ -573,7 +573,7 @@ int main(int argc, char *argv[]){
                 else{
                     vers_le_haut2 = 1;
                 }
-                SDL_RenderCopy(renderer, texture_mob_volant, &src_mob_volant, &dst_mob_volant2);  
+                SDL_RenderCopy(renderer, texture_mob_volant, &src_mob_volant, &dst_mob_volant);  
                 
                 //collision avec le mob volant 2 et attaque
                 if (collision(&dst_perso, &dst_mob_volant_collision) != 0 && !attaque_status){ //attention il n'y a pas de collision lorsque la fonction collision renvoie 0
@@ -873,6 +873,8 @@ int main(int argc, char *argv[]){
             mob_sol = 1;
             mob_volant = 1;
             mob_volant2 = 1;
+            hauteur_mob_volant = 0;
+            hauteur_mob_volant2 = 250;
             
         }
 
