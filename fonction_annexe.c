@@ -91,21 +91,27 @@ void Quit_SDL(SDL_Window *window, SDL_Renderer *renderer, SDL_Texture *texture){
 }
 
 
-
 int collision(SDL_Rect* rect1, SDL_Rect* rect2){
-    if (rect1->x + rect1->w-60 < rect2->x ){
-        return 1; //collision gauche
+    // Pas de collision
+    if (!SDL_HasIntersection(rect1, rect2)) {
+        return 0;
     }
-    if (rect1->x > rect2->x + rect2->w -60){
-        return 2;//collision droite
+    // Collision à gauche
+    else if (rect1->x +rect1->w > rect2->x +85 && rect1->x +rect1->w < rect2->x +200 && rect1->y + rect1->h -100 > rect2->y) {
+        return 1;
     }
-    if (rect1->y + rect1->h < rect2->y){
-        return 3;//collision haut
+    // Collision à droite
+    else if (rect2->x +rect2->w > rect1->x +85 && rect2->x +rect2->w < rect1->x +200 && rect1->y + rect1->h -100 > rect2->y) {
+        return 2;
     }
-    if (rect1->y > rect2->y + rect2->h){
-        return 4;//collision bas
-    }
+    //// Collision en bas
+    //else if (rect1->y + rect1->h > rect2->y && rect1->y < rect2->y) {
+    //    return 3;
+    //}
+    //// Collision en haut
+    //else if (rect1->y < rect2->y + rect2->h && rect1->y + rect1->h > rect2->y + rect2->h) {
+    //    return 4;
+    //}
     return 0;
 }
-
 
