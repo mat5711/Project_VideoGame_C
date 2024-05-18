@@ -154,10 +154,15 @@ int main(int argc, char *argv[]){
     SDL_Texture* tex_button_niveau4 = load_texture(renderer, "static/PP2I_image.webp");
     SDL_Texture* tex_go_back_boutton = load_texture(renderer, "static/PP2I_image.webp");
 
-    SDL_Surface* nb_map_surface = IMG_Load("static/Niveaux/niveau4.png");
+    SDL_Surface* nb_map_surface = IMG_Load("static/Niveaux/niveau4_transparent.png");
     SDL_Texture* tex_map = SDL_CreateTextureFromSurface(renderer, nb_map_surface);
     Uint32* pixels = (Uint32*)nb_map_surface->pixels;
     
+    SDL_Surface* map_coloriee = IMG_Load("static/Niveaux/niveau_test_texture.png");
+    SDL_Texture* tex_map_coloriee = SDL_CreateTextureFromSurface(renderer, map_coloriee);
+    SDL_FreeSurface(map_coloriee);
+
+
     int xpos_map = 200;
     SDL_Rect map_src = {xpos_map, 0, 1500, 960};
 
@@ -348,7 +353,9 @@ int main(int argc, char *argv[]){
         if (fond == 0 && affiche == 3){
             SDL_Rect map_src = {xpos_map, 0, 1500, 960};
             SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
-            SDL_RenderCopy(renderer, tex_map, &map_src, NULL); //prend seulement la partie de la map qui est dans map_src mais l'affiche sur toute notre fenêtre, car on a mis NULL pour dstrect (dernier paramètre)            
+            SDL_RenderCopy(renderer, tex_map, &map_src, NULL); //prend seulement la partie de la map qui est dans map_src mais l'affiche sur toute notre fenêtre, car on a mis NULL pour dstrect (dernier paramètre)
+            SDL_RenderCopy(renderer, tex_map_coloriee, &map_src, NULL);
+
         }
         if (fond == 1 && affiche == 3){
             SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
