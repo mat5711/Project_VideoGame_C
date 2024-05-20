@@ -148,13 +148,13 @@ int main(int argc, char *argv[]){
     SDL_Texture* tex_button_play = load_texture(renderer, "static/buttonplay.jpg");
     SDL_Texture* tex_button_quit = load_texture(renderer,"static/PP2I_image.webp");
     SDL_Texture* tex_image_jeu = load_texture(renderer, "static/PP2I_image.webp");
-    SDL_Texture* tex_plage = load_texture(renderer, "static/plage.jpg");
+    SDL_Texture* tex_plage = load_texture(renderer, "static/plage__1___1_.jpg");
     SDL_Texture* tex_bar = load_texture(renderer, "static/bar1.jpg");
     SDL_Texture* tex_button_niveau3 = load_texture(renderer, "static/PP2I_image.webp");
     SDL_Texture* tex_button_niveau4 = load_texture(renderer, "static/PP2I_image.webp");
     SDL_Texture* tex_go_back_boutton = load_texture(renderer, "static/PP2I_image.webp");
 
-    SDL_Surface* nb_map_surface = IMG_Load("static/Niveaux/niveau4_transparent.png");
+    SDL_Surface* nb_map_surface = IMG_Load("static/Niveaux/niveau4_transparent.png"); //cette surface va permettre de gérer les collisions en regardant directement les pixels de la map
     SDL_Texture* tex_map = SDL_CreateTextureFromSurface(renderer, nb_map_surface);
     Uint32* pixels = (Uint32*)nb_map_surface->pixels;
     
@@ -609,6 +609,9 @@ int main(int argc, char *argv[]){
             }
 
             if (en_chute && dst_perso.y < 760){ // CHUTE PERSO : ATTENTION il faut que ce soit strictement inférieur à 760 sinon le perso sort enfaite de la fenêtre car le perso fait une taille de 200 et la map fait une taille de 960 en y, donc il doit etre inférieur à 760+200
+                if (attaque_status == 1){ //le perso ne peut pas attaquer pendant le saut
+                    attaque_status = 0;
+                }
                 dst_perso.y += 50;
                 for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
                     int y = dst_perso.y + dst_perso.h-46;  // y coordinate of the top side
