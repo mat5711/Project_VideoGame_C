@@ -511,7 +511,7 @@ int main(int argc, char *argv[]){
 
                     //1er mob volant
             if (mob_volant == 1){ //on regarde si le mob volant numéro 1 est en vie
-                dst_mob_volant.x = 600 - compteur_position_perso; // Pour que le mob volant reste sur LA MÊME ligne verticale quand le perso bouge
+                dst_mob_volant.x = 900 - compteur_position_perso; // Pour que le mob volant reste sur LA MÊME ligne verticale quand le perso bouge
                 dst_mob_volant.y = 960-350-hauteur_mob_volant;
 
                 dst_mob_volant_collision.x = dst_mob_volant.x;
@@ -543,7 +543,7 @@ int main(int argc, char *argv[]){
 
                 //2ème mob volant
             if (mob_volant2 == 1){ //on regarde si le mob volant numéro 2 est en vie
-                dst_mob_volant.x = 800 - compteur_position_perso;
+                dst_mob_volant.x = 1100 - compteur_position_perso;
                 dst_mob_volant.y = 960-350-hauteur_mob_volant2; // ATTENTION : ici il faut mettre la hauteur mob volant qui correspond au numéro du bon mob
 
                 dst_mob_volant_collision.x = dst_mob_volant.x;
