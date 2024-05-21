@@ -28,6 +28,7 @@ SDL_Rect button_niveau2_dst= {800, 350, 600,200 };
 SDL_Rect button_niveau3_dst= {100, 650, 600,200 };
 SDL_Rect button_niveau4_dst= {800, 650, 600,200 };
 SDL_Rect go_back_boutton_dst = {1400, 850, 50,50 };
+SDL_Rect dst_idfiche = {80, 80, 1500-160, 960-160};
 
 extern const int screen_width,scren_height; //taille de la fenetre
 
@@ -153,6 +154,7 @@ int main(int argc, char *argv[]){
     SDL_Texture* tex_button_niveau3 = load_texture(renderer, "static/PP2I_image.webp");
     SDL_Texture* tex_button_niveau4 = load_texture(renderer, "static/PP2I_image.webp");
     SDL_Texture* tex_go_back_boutton = load_texture(renderer, "static/PP2I_image.webp");
+    SDL_Texture* tex_idfiche = load_texture(renderer, "static/PP2I_image.webp");
 
     SDL_Surface* nb_map_surface = IMG_Load("static/Niveaux/niveau4_transparent.png"); //cette surface va permettre de gérer les collisions en regardant directement les pixels de la map
     SDL_Texture* tex_map = SDL_CreateTextureFromSurface(renderer, nb_map_surface);
@@ -249,12 +251,12 @@ int main(int argc, char *argv[]){
     int perso = 0; //variable permettant de savoir quel perso est selectionné 1 = mathieu | 2 = ingrid | 3 = manu | 4 = thomas
     int mort = 0; //variable permettant de savoir si le perso est mort 0 = non | 1 = oui
     int nb_mort = 0; //variable permettant de savoir combien de fois le perso est mort
-
+    int idfiche = 0;
 
 
     while (running) {  //boucle d'evenement
         while (SDL_PollEvent(&event) != 0) {  //recupere les evenements
-
+            idfiche = 0;
             if (event.type == SDL_QUIT) { // appui sur la croix de la fenêtre
                 running = 0;
             }
@@ -289,6 +291,11 @@ int main(int argc, char *argv[]){
                             attaque_avant_arriere = 2;
                         }
                         break;
+                     case SDLK_TAB: //touche tab
+                        idfiche = 1;
+                        break;
+                        
+                    
                 }    
             }
             else if (event.type == SDL_KEYDOWN) {
@@ -866,7 +873,11 @@ int main(int argc, char *argv[]){
             }
 
 
+
         } //fin de la boucle if affiche == 3
+         if (idfiche == 1){
+            SDL_RenderCopy(renderer, tex_idfiche, NULL, &dst_idfiche);
+            }
 
 
         // Mettre à jour l'affichage
