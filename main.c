@@ -435,9 +435,8 @@ int main(int argc, char *argv[]){
                 else if (r == 62 && g == 62 && b == 204&& perso == 2){
                     mort = 1;
                 }    
-                
             }
-            //meurt si il y a des pics a droite
+            //meurt si il y a des pics en bas
             for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
                 int y = dst_perso.y + dst_perso.h-40;  // y coordinate of the top side
                 Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
