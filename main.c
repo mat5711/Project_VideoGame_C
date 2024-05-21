@@ -154,12 +154,16 @@ int main(int argc, char *argv[]){
     SDL_Texture* tex_button_niveau3 = load_texture(renderer, "static/PP2I_image.webp");
     SDL_Texture* tex_button_niveau4 = load_texture(renderer, "static/PP2I_image.webp");
     SDL_Texture* tex_go_back_boutton = load_texture(renderer, "static/PP2I_image.webp");
-    SDL_Texture* tex_idfiche = load_texture(renderer, "static/PP2I_image.webp");
+
 
     SDL_Surface* nb_map_surface = IMG_Load("static/Niveaux/niveau4_transparent.png"); //cette surface va permettre de gérer les collisions en regardant directement les pixels de la map
     SDL_Texture* tex_map = SDL_CreateTextureFromSurface(renderer, nb_map_surface);
     Uint32* pixels = (Uint32*)nb_map_surface->pixels;
-    
+
+    SDL_Surface* fiche_identite_perso = IMG_Load("static/fiche_identite.png");
+    SDL_Texture* tex_idfiche = SDL_CreateTextureFromSurface(renderer, fiche_identite_perso);
+    SDL_FreeSurface(fiche_identite_perso);
+
     SDL_Surface* map_coloriee = IMG_Load("static/Niveaux/niveau_test_texture.png");
     SDL_Texture* tex_map_coloriee = SDL_CreateTextureFromSurface(renderer, map_coloriee);
     SDL_FreeSurface(map_coloriee);
@@ -291,7 +295,7 @@ int main(int argc, char *argv[]){
                             attaque_avant_arriere = 2;
                         }
                         break;
-                     case SDLK_TAB: //touche tab
+                    case SDLK_TAB: //touche tab
                         idfiche = 1;
                         break;
                         
@@ -875,9 +879,10 @@ int main(int argc, char *argv[]){
 
 
         } //fin de la boucle if affiche == 3
-         if (idfiche == 1){
+        
+        if (idfiche == 1){
             SDL_RenderCopy(renderer, tex_idfiche, NULL, &dst_idfiche);
-            }
+        }
 
 
         // Mettre à jour l'affichage
