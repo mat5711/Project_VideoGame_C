@@ -192,6 +192,7 @@ int main(int argc, char *argv[]){
     SDL_Texture* perso_texture_thomas = SDL_CreateTextureFromSurface(renderer, tmp4);
     SDL_FreeSurface(tmp4);
 
+    perso_texture = perso_texture_mathieu; //on met le perso de base sur mathieu
 
 
     //MOB : 
