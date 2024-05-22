@@ -28,6 +28,7 @@ SDL_Rect button_niveau2_dst= {800, 350, 600,200 };
 SDL_Rect button_niveau3_dst= {100, 650, 600,200 };
 SDL_Rect button_niveau4_dst= {800, 650, 600,200 };
 SDL_Rect go_back_boutton_dst = {1400, 850, 50,50 };
+SDL_Rect dst_idfiche = {80, 80, 1500-160, 960-160};
 
 extern const int screen_width,scren_height; //taille de la fenetre
 
@@ -148,13 +149,14 @@ int main(int argc, char *argv[]){
     SDL_Texture* tex_button_play = load_texture(renderer, "static/buttonplay.jpg");
     SDL_Texture* tex_button_quit = load_texture(renderer,"static/PP2I_image.webp");
     SDL_Texture* tex_image_jeu = load_texture(renderer, "static/PP2I_image.webp");
-    SDL_Texture* tex_plage = load_texture(renderer, "static/plage.jpg");
+    SDL_Texture* tex_plage = load_texture(renderer, "static/plage__1___1_.jpg");
     SDL_Texture* tex_bar = load_texture(renderer, "static/bar1.jpg");
     SDL_Texture* tex_button_niveau3 = load_texture(renderer, "static/PP2I_image.webp");
     SDL_Texture* tex_button_niveau4 = load_texture(renderer, "static/PP2I_image.webp");
     SDL_Texture* tex_go_back_boutton = load_texture(renderer, "static/PP2I_image.webp");
+    SDL_Texture* tex_idfiche = load_texture(renderer, "static/PP2I_image.webp");
 
-    SDL_Surface* nb_map_surface = IMG_Load("static/Niveaux/niveau4_transparent.png");
+    SDL_Surface* nb_map_surface = IMG_Load("static/Niveaux/niveau4_transparent.png"); //cette surface va permettre de gérer les collisions en regardant directement les pixels de la map
     SDL_Texture* tex_map = SDL_CreateTextureFromSurface(renderer, nb_map_surface);
     Uint32* pixels = (Uint32*)nb_map_surface->pixels;
     
@@ -249,12 +251,12 @@ int main(int argc, char *argv[]){
     int perso = 0; //variable permettant de savoir quel perso est selectionné 1 = mathieu | 2 = ingrid | 3 = manu | 4 = thomas
     int mort = 0; //variable permettant de savoir si le perso est mort 0 = non | 1 = oui
     int nb_mort = 0; //variable permettant de savoir combien de fois le perso est mort
-
+    int idfiche = 0; //variable permettant de savoir si on est sur la fiche technique des persos
 
 
     while (running) {  //boucle d'evenement
         while (SDL_PollEvent(&event) != 0) {  //recupere les evenements
-
+            idfiche=0;
             if (event.type == SDL_QUIT) { // appui sur la croix de la fenêtre
                 running = 0;
             }
@@ -288,6 +290,9 @@ int main(int argc, char *argv[]){
                         else {
                             attaque_avant_arriere = 2;
                         }
+                        break;
+                    case SDLK_TAB: //touche tab
+                        idfiche = 1;
                         break;
                 }    
             }
@@ -329,7 +334,13 @@ int main(int argc, char *argv[]){
 
         if (event.type == SDL_KEYUP) {
             mouvement_arriere = 0;
-            mouvement_avant = 0;    
+            mouvement_avant = 0;
+            switch (event.key.keysym.sym) {
+            case SDLK_TAB:
+                idfiche = 0;
+                printf("test");
+                break;  
+            }   
         }
 
         if (affiche == 0){
@@ -575,302 +586,308 @@ int main(int argc, char *argv[]){
             }
             //fin mobs volants
 
-        } // fin if affiche == 3
-
  
-        collision_sol = false;
-        for (int x = dst_perso.x+xpos_map+85; x < dst_perso.x + dst_perso.w+xpos_map-85; x++) { //parcours les pixels de la hitbox du perso en x
-            int y = dst_perso.y + dst_perso.h-46;  // y coordinate of the top side
-            Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel 
-            Uint8 r, g, b;
-            SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);  //recupere les valeurs r,g,b du pixel
+            collision_sol = false;
+            for (int x = dst_perso.x+xpos_map+85; x < dst_perso.x + dst_perso.w+xpos_map-85; x++) { //parcours les pixels de la hitbox du perso en x
+                int y = dst_perso.y + dst_perso.h-46;  // y coordinate of the top side
+                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel 
+                Uint8 r, g, b;
+                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);  //recupere les valeurs r,g,b du pixel
+                
+                if (r==1 && g==1 && b==1){//si le pixel est noir
+                    collision_sol = true;
+                }            
+            }
+            collision_plafond = false; //pour les bloc il faut en faire une aitre qui colle plus a la hitbox du perso que pour les pics ou les mobs
+            for (int x = dst_perso.x+xpos_map+80; x < dst_perso.x + dst_perso.w+xpos_map-80; x++) { //parcours les pixels de la hitbox du perso en x
+                int y = dst_perso.y;  // y coordinate of the top side
+                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
+                Uint8 r, g, b;
+                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //recupere les valeurs r,g,b du pixel
+                if (r==1 && g==1 && b==1){
+                    collision_plafond = true;
+                }            
+                }
+
+
             
-            if (r==1 && g==1 && b==1){//si le pixel est blanc
-                collision_sol = true;
-            }            
-        }
-        collision_plafond = false; //pour les bloc il faut en faire une aitre qui colle plus a la hitbox du perso que pour les pics ou les mobs
-        for (int x = dst_perso.x+xpos_map+80; x < dst_perso.x + dst_perso.w+xpos_map-80; x++) { //parcours les pixels de la hitbox du perso en x
-            int y = dst_perso.y;  // y coordinate of the top side
-            Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
-            Uint8 r, g, b;
-            SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //recupere les valeurs r,g,b du pixel
-            if (r==1 && g==1 && b==1){
-                collision_plafond = true;
-            }            
+
+
+
+        //gère la chute du perso
+            if (collision_sol == false && !jump_status){
+                en_chute = 1;
             }
 
+            if (en_chute && dst_perso.y < 760){ // CHUTE PERSO : ATTENTION il faut que ce soit strictement inférieur à 760 sinon le perso sort enfaite de la fenêtre car le perso fait une taille de 200 et la map fait une taille de 960 en y, donc il doit etre inférieur à 760+200
+                if (attaque_status == 1){ //le perso ne peut pas attaquer pendant le saut
+                    attaque_status = 0;
+                }
+                dst_perso.y += 50;
+                for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
+                    int y = dst_perso.y + dst_perso.h-46;  // y coordinate of the top side
+                    Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
+                    Uint8 r, g, b;
+                    SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);  //recupere les valeurs r,g,b du pixel
+                    if (r==1 && g==1 && b==1){
+                        collision_sol = true;
+                    }   
+                }
+                if (collision_sol == true){ // on regarde si le perso est dans le sol
+                    while(collision_sol == true){ // dans ce cas on remonte le perso jusqu'à ce qu'il ne touche plus le sol
+                        collision_sol = false;
+                        dst_perso.y -= 1;
+                        for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
+                            int y = dst_perso.y + dst_perso.h-46;  // y coordinate of the top side
+                            Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
+                            Uint8 r, g, b;
+                            SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);  //recupere les valeurs r,g,b du pixel
+                            if (r==1 && g==1 && b==1){
+                                collision_sol = true;
+                            }            
+                        }
+                    }
+                    dst_perso.y += 1;
+                    en_chute = 0;
+                    jump_avant_arriere = 0;
+                }
 
+                if (mouvement_arriere == 0){
+                    x = 0;
+                    y = 400;
+                    SDL_Rect src_perso = {x, y, 100, 100};
+                    SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
+                }
+                else{
+                    x = 400;
+                    y = 400;
+                    SDL_Rect src_perso = {x, y, 100, 100};
+                    SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
+                
+                }
+            }
+            //fin de la chute du perso
+
+
+
+            if (jump_status == 1 && affiche == 3 && mort == 0){ //GÈRE LE SAUT, on met mort == 0 pour éviter un bug d'affichage qui affiche encore le saut du perso pendant une demie seconde dans le menu du jeu
+                if (attaque_status == 1){ //le perso ne peut pas attaquer pendant le saut
+                    attaque_status = 0;
+                }
+
+                if (jump_avant_arriere == 1){
+                    x = List_x_jump_avant[j];
+                    y = List_y_jump_avant[j];
+                }
+                else if (jump_avant_arriere == 2){
+                    x = List_x_jump_arriere[j];
+                    y = List_y_jump_arriere[j];
+                }
+
+
+                SDL_Rect src_perso = {x, y, 100, 100};
+
+
+                if (j==1){
+                    if (collision_plafond){ //si le perso touche le plafond
+                        j=4;
+                        jump_status = 0;
+                    }
+                    else{
+                    dst_perso.y -= 50;
+                    }  
+                }
+                else if (j==2){
+                    if (collision_plafond){
+                        j=4;
+                        jump_status = 0;
+                    }
+                    else{
+                    dst_perso.y -= 50;
+                    }
+
+                }
+                else if (j==3){
+                    if (collision_plafond){
+                        j=4;
+                        jump_status = 0;
+                    }
+                    else{
+                    dst_perso.y -= 50;
+                    }
+
+                }
+                            
+                
+                //Remarque : pour le saut : Un bloc = 50 pixels. Attention, x et y correspondent au point en haut à gauche de l'image
+                    
+                if (state[SDL_SCANCODE_RIGHT]) { //la touche droite est appuyée pendant le saut
+                    xpos_map += 5; // ATTENTION, la map est déjà déplacé avec le if (state[SDL_SCANCODE_RIGHT]) plus bas, donc il ne faut pas trop l'avancer encore ici
+                    jump_avant_arriere = 1;
+                    compteur_position_perso += 5;
+                }
+                else if (state[SDL_SCANCODE_LEFT]) { //la touche gauche est appuyée pendant le saut
+                    xpos_map -= 5; // même remarque que pour la touche droite
+                    jump_avant_arriere = 2;
+                    compteur_position_perso -= 5;
+                }
+
+                SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
+
+                j++;
+                
+                if (j == 4 || j == 5){ // il faut mettre j = 5 aussi car si il y a une collision avec le plafond, on met j = 4, sauf qu'ensuite on incrémente encore de 1, donc il faut qu'on ait le cas j=5 qui est quand il y a une collison avec le plafond
+                    jump_status = 0;
+                    j = 0;
+                    en_chute = 1;
+                }
+
+
+
+            } 
+            // fin du saut
+
+
+            //deplacement perso quand il ne saute pas, n'attaque pas et ne chute pas
+                //ATTENTION : L'ordre est important, ce bloc doit être après le bloc de saut et de la chute, sinon un moment on affiche plusieurs sprite en même temps
+            if (!jump_status && !attaque_status && !en_chute){ //si on est en jeu et que le perso ne saute pas et n'attaque pas
+
+                SDL_Rect src_perso = {x, y, 100, 100}; 
+                SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso); //affiche le perso quand il court            
+            }
+            //fin deplacement perso
         
 
 
 
-    //gère la chute du perso
-        if (collision_sol == false && !jump_status){
-            en_chute = 1;
-        }
-
-        if (en_chute && dst_perso.y < 760){ // CHUTE PERSO : ATTENTION il faut que ce soit strictement inférieur à 760 sinon le perso sort enfaite de la fenêtre car le perso fait une taille de 200 et la map fait une taille de 960 en y, donc il doit etre inférieur à 760+200
-            dst_perso.y += 50;
-            for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
-                int y = dst_perso.y + dst_perso.h-46;  // y coordinate of the top side
-                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
-                Uint8 r, g, b;
-                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);  //recupere les valeurs r,g,b du pixel
-                if (r==1 && g==1 && b==1){
-                    collision_sol = true;
-                }   
-            }
-            if (collision_sol == true){ // on regarde si le perso est dans le sol
-                while(collision_sol == true){ // dans ce cas on remonte le perso jusqu'à ce qu'il ne touche plus le sol
-                    collision_sol = false;
-                    dst_perso.y -= 1;
-                    for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
-                        int y = dst_perso.y + dst_perso.h-46;  // y coordinate of the top side
-                        Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
-                        Uint8 r, g, b;
-                        SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b);  //recupere les valeurs r,g,b du pixel
-                        if (r==1 && g==1 && b==1){
-                            collision_sol = true;
-                        }            
-                    }
-                }
-                dst_perso.y += 1;
-                en_chute = 0;
-                jump_avant_arriere = 0;
-            }
-
-            if (mouvement_arriere == 0){
-                x = 0;
-                y = 400;
-                SDL_Rect src_perso = {x, y, 100, 100};
-                SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
-            }
-            else{
-                x = 400;
-                y = 400;
-                SDL_Rect src_perso = {x, y, 100, 100};
-                SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
-            
-            }
-        }
-        //fin de la chute du perso
-
-
-
-        if (jump_status == 1 && affiche == 3){ //GÈRE LE SAUT
-            if (attaque_status == 1){ //le perso ne peut pas attaquer pendant le saut
-                attaque_status = 0;
-            }
-
-            if (jump_avant_arriere == 1){
-                x = List_x_jump_avant[j];
-                y = List_y_jump_avant[j];
-            }
-            else if (jump_avant_arriere == 2){
-                x = List_x_jump_arriere[j];
-                y = List_y_jump_arriere[j];
-            }
-
-
-            SDL_Rect src_perso = {x, y, 100, 100};
-
-
-            if (j==1){
-                if (collision_plafond){ //si le perso touche le plafond
-                    j=4;
-                    jump_status = 0;
-                }
-                else{
-                dst_perso.y -= 50;
-                }  
-            }
-            else if (j==2){
-                if (collision_plafond){
-                    j=4;
-                    jump_status = 0;
-                }
-                else{
-                dst_perso.y -= 50;
-                }
-
-            }
-            else if (j==3){
-                if (collision_plafond){
-                    j=4;
-                    jump_status = 0;
-                }
-                else{
-                dst_perso.y -= 50;
-                }
-
-            }
-                        
-            
-            //Remarque : pour le saut : Un bloc = 50 pixels. Attention, x et y correspondent au point en haut à gauche de l'image
-                
-            if (state[SDL_SCANCODE_RIGHT]) { //la touche droite est appuyée pendant le saut
-                xpos_map += 5; // ATTENTION, la map est déjà déplacé avec le if (state[SDL_SCANCODE_RIGHT]) plus bas, donc il ne faut pas trop l'avancer encore ici
-                jump_avant_arriere = 1;
-                compteur_position_perso += 5;
-            }
-            else if (state[SDL_SCANCODE_LEFT]) { //la touche gauche est appuyée pendant le saut
-                xpos_map -= 5; // même remarque que pour la touche droite
-                jump_avant_arriere = 2;
-                compteur_position_perso -= 5;
-            }
-
-            SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso);
-
-            j++;
-            
-            if (j == 4 || j == 5){ // il faut mettre j = 5 aussi car si il y a une collision avec le plafond, on met j = 4, sauf qu'ensuite on incrémente encore de 1, donc il faut qu'on ait le cas j=5 qui est quand il y a une collison avec le plafond
-                jump_status = 0;
-                j = 0;
-                en_chute = 1;
-            }
-
-
-
-        } 
-        // fin du saut
-
-
-        //deplacement perso quand il ne saute pas, n'attaque pas et ne chute pas
-            //ATTENTION : L'ordre est important, ce bloc doit être après le bloc de saut et de la chute, sinon un moment on affiche plusieurs sprite en même temps
-        if (affiche == 3 && !jump_status && !attaque_status && !en_chute){ //si on est en jeu et que le perso ne saute pas et n'attaque pas
-
-            SDL_Rect src_perso = {x, y, 100, 100}; 
-            SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso); //affiche le perso quand il court            
-        }
-        //fin deplacement perso
-    
-
-
-
-        if (attaque_status == 1 && jump_status == 0 && en_chute == 0 && affiche == 3){ //gère l'attaque
-            if (attaque_avant_arriere == 1){
-                x = List_x_attaque_avant[attaque];
-                y = List_y_attaque_avant[attaque];
-            }
-            else if (attaque_avant_arriere == 2){
-                x = List_x_attaque_arriere[attaque];
-                y = List_y_attaque_arriere[attaque];
-            }
-            SDL_Rect src_perso = {x, y, 100, 100};
-
-            if (state[SDL_SCANCODE_RIGHT] && !collision_mur_droit) { //la touche droite est appuyée pendant l'attaque
-                attaque_avant_arriere = 1; //Attention, comme pour le saut, la map est déjà déplacée avec le if (state[SDL_SCANCODE_RIGHT]) plus bas, donc pas besoin de l'avancer ici
-            }
-            else if (state[SDL_SCANCODE_LEFT] && !collision_mur_gauche) { //la touche gauche est appuyée pendant l'attaque
-                attaque_avant_arriere = 2;
-            }
-
-            SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso); 
-
-            attaque++;
-
-            if (attaque == 6){
+            if (attaque_status == 1 && jump_status == 0 && en_chute == 0){ //gère l'attaque
                 if (attaque_avant_arriere == 1){
-                    x = 0;
-                    y = 0;
+                    x = List_x_attaque_avant[attaque];
+                    y = List_y_attaque_avant[attaque];
                 }
                 else if (attaque_avant_arriere == 2){
-                    x = 400;
-                    y = 100;
+                    x = List_x_attaque_arriere[attaque];
+                    y = List_y_attaque_arriere[attaque];
                 }
-                attaque_status = 0;
-                attaque = 0;
-                attaque_avant_arriere = 0;
-            }
-        } //fin de l'attaque
+                SDL_Rect src_perso = {x, y, 100, 100};
 
-        if (state[SDL_SCANCODE_RIGHT]) { //déplacement du perso vers la droite
-            if (collision_mur_droit == false ){
-                xpos_map += 20;
-                compteur_position_perso += 20;
-            }
-            if (mouvement_avant == 0){
-                mouvement_avant = 3;
-            }
-            else if (mouvement_avant % 9 == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
+                if (state[SDL_SCANCODE_RIGHT] && !collision_mur_droit) { //la touche droite est appuyée pendant l'attaque
+                    attaque_avant_arriere = 1; //Attention, comme pour le saut, la map est déjà déplacée avec le if (state[SDL_SCANCODE_RIGHT]) plus bas, donc pas besoin de l'avancer ici
+                }
+                else if (state[SDL_SCANCODE_LEFT] && !collision_mur_gauche) { //la touche gauche est appuyée pendant l'attaque
+                    attaque_avant_arriere = 2;
+                }
+
+                SDL_RenderCopy(renderer,perso_texture,&src_perso,&dst_perso); 
+
+                attaque++;
+
+                if (attaque == 6){
+                    if (attaque_avant_arriere == 1){
+                        x = 0;
+                        y = 0;
+                    }
+                    else if (attaque_avant_arriere == 2){
+                        x = 400;
+                        y = 100;
+                    }
+                    attaque_status = 0;
+                    attaque = 0;
+                    attaque_avant_arriere = 0;
+                }
+            } //fin de l'attaque
+
+            if (state[SDL_SCANCODE_RIGHT]) { //déplacement du perso vers la droite
+                if (collision_mur_droit == false ){
+                    xpos_map += 20;
+                    compteur_position_perso += 20;
+                }
+                if (mouvement_avant == 0){
+                    mouvement_avant = 3;
+                }
+                else if (mouvement_avant % 9 == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
+                    mouvement_avant = mouvement_avant + 1;
+                }
                 mouvement_avant = mouvement_avant + 1;
+                mouvement_arriere = 0;
+                x = deplacement_en_x_avant(mouvement_avant);
+                y = deplacement_en_y_avant(mouvement_avant);
             }
-            mouvement_avant = mouvement_avant + 1;
-            mouvement_arriere = 0;
-            x = deplacement_en_x_avant(mouvement_avant);
-            y = deplacement_en_y_avant(mouvement_avant);
-        }
 
-        if (!state[SDL_SCANCODE_RIGHT] && mouvement_arriere == 0){ //le personnage arrête de marcher ou courir vers la droite
-            mouvement_avant = 3;
-            x = 0;
-            y = 0;
-        }
+            if (!state[SDL_SCANCODE_RIGHT] && mouvement_arriere == 0){ //le personnage arrête de marcher ou courir vers la droite
+                mouvement_avant = 3;
+                x = 0;
+                y = 0;
+            }
 
 
-        if (state[SDL_SCANCODE_LEFT]) { //déplacement du perso vers la gauche
-            if (collision_mur_gauche == false ){
-                xpos_map -= 20;
-                compteur_position_perso -= 20;
-            }
-            if (mouvement_arriere == 0){
-                mouvement_arriere = 3;
-            }
-            else if (mouvement_arriere % 9 == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
+            if (state[SDL_SCANCODE_LEFT]) { //déplacement du perso vers la gauche
+                if (collision_mur_gauche == false ){
+                    xpos_map -= 20;
+                    compteur_position_perso -= 20;
+                }
+                if (mouvement_arriere == 0){
+                    mouvement_arriere = 3;
+                }
+                else if (mouvement_arriere % 9 == 0){ // pour sauter la sprite de l'arret quand le perso est en pleine course
+                    mouvement_arriere = mouvement_arriere + 1;
+                }
                 mouvement_arriere = mouvement_arriere + 1;
+                mouvement_avant = 0;       
+                x = deplacement_en_x_arriere(mouvement_arriere);
+                y = deplacement_en_y_arriere(mouvement_arriere);
             }
-            mouvement_arriere = mouvement_arriere + 1;
-            mouvement_avant = 0;       
-            x = deplacement_en_x_arriere(mouvement_arriere);
-            y = deplacement_en_y_arriere(mouvement_arriere);
-        }
 
-        if (!state[SDL_SCANCODE_LEFT] && mouvement_avant == 0){ //le personnage arrête de marcher ou courir vers la gauche
-            mouvement_arriere = 3;
-            x = 400;
-            y = 100;
-        }
+            if (!state[SDL_SCANCODE_LEFT] && mouvement_avant == 0){ //le personnage arrête de marcher ou courir vers la gauche
+                mouvement_arriere = 3;
+                x = 400;
+                y = 100;
+            }
 
 
-        if (state[SDL_SCANCODE_SPACE]){ // touche espace
-            if (collision_sol == true ){ // si le perso est sur le sol, pour éviter de sauter quand on est déjà en l'air
-                jump_status = 1;
-                if (mouvement_arriere == 0){ // saut avant
-                    jump_avant_arriere = 1;
-                }
-                else { // saut arrière
-                    jump_avant_arriere = 2;
+            if (state[SDL_SCANCODE_SPACE]){ // touche espace
+                if (collision_sol == true ){ // si le perso est sur le sol, pour éviter de sauter quand on est déjà en l'air
+                    jump_status = 1;
+                    if (mouvement_arriere == 0){ // saut avant
+                        jump_avant_arriere = 1;
+                    }
+                    else { // saut arrière
+                        jump_avant_arriere = 2;
+                    }
                 }
             }
+
+        
+
+            if(dst_perso.y >= 760){ // Perso tombe dans le vide, car sa hauteur est trop basse. ATTENTION : ça doit obligatoirement être placé après le bloc if qui gère la chute
+                mort = 1;
+            }   
+
+            if (mort ==1){
+                affiche=0;
+                xpos_map = 200;
+                dst_perso.y = 610; //ça va permettre aussi de mettre collision_sol à true
+                mort = 0;
+                compteur_position_perso = 0; //on remet à 0 le compteur de la position du perso, pour réinitialiser les mobs
+                nb_mort+=1;
+                mob_sol = 1;
+                mob_volant = 1;
+                mob_volant2 = 1;
+                hauteur_mob_volant = 0;
+                hauteur_mob_volant2 = 250;
+            }
+        if (idfiche == 1){
+            SDL_RenderCopy(renderer, tex_idfiche, NULL, &dst_idfiche);
         }
 
-    
 
-        if(dst_perso.y >= 760){ // Perso tombe dans le vide, car sa hauteur est trop basse. ATTENTION : ça doit obligatoirement être placé après le bloc if qui gère la chute
-            mort = 1;
-        }   
+        } //fin de la boucle if affiche == 3
 
-        if (mort ==1){
-            affiche=0;
-            xpos_map = 200;
-            dst_perso.y = 960-350; //ça va permettre aussi de mettre collision_sol à true
-            mort = 0;
-            compteur_position_perso = 0; //on remet à 0 le compteur de la position du perso, pour réinitialiser les mobs
-            nb_mort+=1;
-            mob_sol = 1;
-            mob_volant = 1;
-            mob_volant2 = 1;
-            hauteur_mob_volant = 0;
-            hauteur_mob_volant2 = 250;
-            
-        }
+
 
         // Mettre à jour l'affichage
-        SDL_RenderPresent(renderer);
+        SDL_RenderPresent(renderer); //affiche l'ecran
         SDL_Delay(80); 
-
-                
         
     } //fin boucle while principale
 
