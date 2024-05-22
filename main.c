@@ -7,6 +7,7 @@
 #include "fonction_annexe.h"
 #include "main.h"
 #include "fonctions_deplacements.h"
+#include "compteur_piece.h"
 
 
 #define TILE_SIZE 50;
@@ -215,6 +216,23 @@ int main(int argc, char *argv[]){
 
     perso_texture = perso_texture_mathieu; //on met le perso de base sur mathieu
 
+
+    //piece :
+        //sprite compteur piece
+    SDL_Surface* piece_surface = IMG_Load("static/piece/sprite_piece.png");
+    SDL_Texture* texture_piece_cpt = SDL_CreateTextureFromSurface(renderer, piece_surface);
+    SDL_FreeSurface(piece_surface);
+    SDL_Rect src_piece = {0, 0, 150, 100}; // pour prendre la bonne frame dans le sprite
+    SDL_Rect dst_piece = {0, 0, 150, 100};
+        //texture piece à poser sur la map
+    SDL_Surface* piece_surface_map = IMG_Load("static/piece/piece_transparent.png");
+    SDL_Texture* texture_piece_map = SDL_CreateTextureFromSurface(renderer, piece_surface_map);
+    SDL_FreeSurface(piece_surface_map);
+    SDL_Rect dst_piece_map = {900, 709, 35, 35}; // on a un seul destination pour afficher la pièce, car on change les coordonnées à chaque fois dans chaque if de chaque pièce
+    int piece1 = 1; //vaut 1 si la pièce est présente et 0 sinon, permet donc de faire disparaitre la pièce
+    int piece2 = 1; //vaut 1 si la pièce est présente et 0 sinon, permet donc de faire disparaitre la pièce
+    int piece3 = 1; //vaut 1 si la pièce est présente et 0 sinon, permet donc de faire disparaitre la pièce
+    int compteur_piece = 0; //compteur du nombre de pieces collectées
 
     //MOB : 
         //variable utile POUR TOUS LES MOBS
@@ -512,6 +530,49 @@ int main(int argc, char *argv[]){
                     mort = 1;
                 }            
             }
+
+            //pieces
+            src_piece.x = compteur_piece_x(compteur_piece);
+            src_piece.y = compteur_piece_y(compteur_piece);
+            SDL_RenderCopy(renderer, texture_piece_cpt, &src_piece, &dst_piece); // affiche le COMPTEUR de pièces en haut à gauche
+
+
+            if (piece1 == 1){ //la pièce 1 n'a pas été récupéré
+                dst_piece_map.x = 1500 - compteur_position_perso; //on fait bouger la pièce avec la map
+                if (collision(&dst_perso, &dst_piece_map) != 0){ //si le perso touche la pièce
+                    piece1 = 0; //la pièce disparait
+                    compteur_piece ++; //on incrémente le compteur de pièces
+                }
+                else{
+                    SDL_RenderCopy(renderer, texture_piece_map, NULL, &dst_piece_map);
+                }
+            }
+
+
+            if (piece2 == 1){ //la pièce 1 n'a pas été récupéré
+                dst_piece_map.x = 1700 - compteur_position_perso; //on fait bouger la pièce avec la map
+                if (collision(&dst_perso, &dst_piece_map) != 0){ //si le perso touche la pièce
+                    piece2 = 0; //la pièce disparait
+                    compteur_piece ++; //on incrémente le compteur de pièces
+                }
+                else{
+                    SDL_RenderCopy(renderer, texture_piece_map, NULL, &dst_piece_map);
+                }
+            }
+
+
+            if (piece3 == 1){ //la pièce 1 n'a pas été récupéré
+                dst_piece_map.x = 1800 - compteur_position_perso; //on fait bouger la pièce avec la map
+                if (collision(&dst_perso, &dst_piece_map) != 0){ //si le perso touche la pièce
+                    piece3 = 0; //la pièce disparait
+                    compteur_piece ++; //on incrémente le compteur de pièces
+                }
+                else{
+                    SDL_RenderCopy(renderer, texture_piece_map, NULL, &dst_piece_map);
+                }
+            }
+
+            //fin pieces
 
 
             // mob sol
@@ -908,6 +969,7 @@ int main(int argc, char *argv[]){
                 mort = 1;
             }   
 
+
             if (mort ==1){
                 affiche=0;
                 xpos_map = 200;
@@ -920,6 +982,10 @@ int main(int argc, char *argv[]){
                 mob_volant2 = 1;
                 hauteur_mob_volant = 0;
                 hauteur_mob_volant2 = 250;
+                compteur_piece = 0;
+                piece1 = 1;
+                piece2 = 1;
+                piece3 = 1;
             }
 
 
