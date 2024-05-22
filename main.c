@@ -3,6 +3,7 @@
 #include <SDL2/SDL_image.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <SDL2/SDL_mixer.h>
 #include "fonction_annexe.h"
 #include "main.h"
 #include "fonctions_deplacements.h"
@@ -146,6 +147,26 @@ int main(int argc, char *argv[]){
         goto Quit ;
     }
 
+
+    if (SDL_Init(SDL_INIT_AUDIO) != 0) { //initialise le son
+        goto Quit;
+    }
+
+    if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) != 0) {
+        goto Quit;
+    }
+
+    Mix_Music *bgMusic = Mix_LoadMUS("static/musique/musique_jeu.mp3"); //charge la musique
+    if (bgMusic == NULL) {
+        printf("Failed to load background music! SDL_mixer Error: %s\n", Mix_GetError());
+        return 1;
+    }
+
+    if (Mix_PlayMusic(bgMusic, -1) != 0) {  // -1 pour jouer en boucle la musique
+        goto Quit;
+    }
+
+
     SDL_Texture* tex_button_play = load_texture(renderer, "static/buttonplay.jpg");
     SDL_Texture* tex_button_quit = load_texture(renderer,"static/PP2I_image.webp");
     SDL_Texture* tex_image_jeu = load_texture(renderer, "static/PP2I_image.webp");
@@ -156,10 +177,15 @@ int main(int argc, char *argv[]){
     SDL_Texture* tex_go_back_boutton = load_texture(renderer, "static/PP2I_image.webp");
     SDL_Texture* tex_idfiche = load_texture(renderer, "static/PP2I_image.webp");
 
+
     SDL_Surface* nb_map_surface = IMG_Load("static/Niveaux/niveau4_transparent.png"); //cette surface va permettre de gérer les collisions en regardant directement les pixels de la map
     SDL_Texture* tex_map = SDL_CreateTextureFromSurface(renderer, nb_map_surface);
     Uint32* pixels = (Uint32*)nb_map_surface->pixels;
-    
+
+    SDL_Surface* fiche_identite_perso = IMG_Load("static/fiche_identite.png");
+    SDL_Texture* tex_idfiche = SDL_CreateTextureFromSurface(renderer, fiche_identite_perso);
+    SDL_FreeSurface(fiche_identite_perso);
+
     SDL_Surface* map_coloriee = IMG_Load("static/Niveaux/niveau_test_texture.png");
     SDL_Texture* tex_map_coloriee = SDL_CreateTextureFromSurface(renderer, map_coloriee);
     SDL_FreeSurface(map_coloriee);
@@ -188,6 +214,7 @@ int main(int argc, char *argv[]){
     SDL_Texture* perso_texture_thomas = SDL_CreateTextureFromSurface(renderer, tmp4);
     SDL_FreeSurface(tmp4);
 
+    perso_texture = perso_texture_mathieu; //on met le perso de base sur mathieu
 
 
     //MOB : 
@@ -251,12 +278,12 @@ int main(int argc, char *argv[]){
     int perso = 0; //variable permettant de savoir quel perso est selectionné 1 = mathieu | 2 = ingrid | 3 = manu | 4 = thomas
     int mort = 0; //variable permettant de savoir si le perso est mort 0 = non | 1 = oui
     int nb_mort = 0; //variable permettant de savoir combien de fois le perso est mort
-    int idfiche = 0; //variable permettant de savoir si on est sur la fiche technique des persos
+    int idfiche = 0;
 
 
     while (running) {  //boucle d'evenement
         while (SDL_PollEvent(&event) != 0) {  //recupere les evenements
-            idfiche=0;
+            idfiche = 0;
             if (event.type == SDL_QUIT) { // appui sur la croix de la fenêtre
                 running = 0;
             }
@@ -294,6 +321,8 @@ int main(int argc, char *argv[]){
                     case SDLK_TAB: //touche tab
                         idfiche = 1;
                         break;
+                        
+                    
                 }    
             }
             else if (event.type == SDL_KEYDOWN) {
@@ -446,9 +475,8 @@ int main(int argc, char *argv[]){
                 else if (r == 62 && g == 62 && b == 204&& perso == 2){
                     mort = 1;
                 }    
-                
             }
-            //meurt si il y a des pics a droite
+            //meurt si il y a des pics en bas
             for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
                 int y = dst_perso.y + dst_perso.h-40;  // y coordinate of the top side
                 Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
@@ -876,13 +904,14 @@ int main(int argc, char *argv[]){
                 hauteur_mob_volant = 0;
                 hauteur_mob_volant2 = 250;
             }
-        if (idfiche == 1){
-            SDL_RenderCopy(renderer, tex_idfiche, NULL, &dst_idfiche);
-        }
+
 
 
         } //fin de la boucle if affiche == 3
-
+        
+        if (idfiche == 1){
+            SDL_RenderCopy(renderer, tex_idfiche, NULL, &dst_idfiche);
+        }
 
 
         // Mettre à jour l'affichage
@@ -912,7 +941,12 @@ Quit :
     }
     if (texture != NULL){
         SDL_DestroyTexture(texture);
-    }   
+    }
+
+    Mix_FreeMusic(bgMusic);
+    bgMusic = NULL;
+    Mix_CloseAudio();
+
     SDL_Quit();
     return status;
 
