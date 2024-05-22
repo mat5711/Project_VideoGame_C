@@ -3,6 +3,7 @@
 #include <SDL2/SDL_image.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <SDL2/SDL_mixer.h>
 #include "fonction_annexe.h"
 #include "main.h"
 #include "fonctions_deplacements.h"
@@ -145,6 +146,26 @@ int main(int argc, char *argv[]){
     {
         goto Quit ;
     }
+
+
+    if (SDL_Init(SDL_INIT_AUDIO) != 0) { //initialise le son
+        goto Quit;
+    }
+
+    if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) != 0) {
+        goto Quit;
+    }
+
+    Mix_Music *bgMusic = Mix_LoadMUS("static/musique/musique_jeu.mp3"); //charge la musique
+    if (bgMusic == NULL) {
+        printf("Failed to load background music! SDL_mixer Error: %s\n", Mix_GetError());
+        return 1;
+    }
+
+    if (Mix_PlayMusic(bgMusic, -1) != 0) {  // -1 pour jouer en boucle la musique
+        goto Quit;
+    }
+
 
     SDL_Texture* tex_button_play = load_texture(renderer, "static/buttonplay.jpg");
     SDL_Texture* tex_button_quit = load_texture(renderer,"static/PP2I_image.webp");
@@ -913,7 +934,12 @@ Quit :
     }
     if (texture != NULL){
         SDL_DestroyTexture(texture);
-    }   
+    }
+
+    Mix_FreeMusic(bgMusic);
+    bgMusic = NULL;
+    Mix_CloseAudio();
+
     SDL_Quit();
     return status;
 
