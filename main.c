@@ -175,7 +175,6 @@ int main(int argc, char *argv[]){
     SDL_Texture* tex_button_niveau3 = load_texture(renderer, "static/PP2I_image.webp");
     SDL_Texture* tex_button_niveau4 = load_texture(renderer, "static/PP2I_image.webp");
     SDL_Texture* tex_go_back_boutton = load_texture(renderer, "static/PP2I_image.webp");
-    SDL_Texture* tex_idfiche = load_texture(renderer, "static/PP2I_image.webp");
 
 
     SDL_Surface* nb_map_surface = IMG_Load("static/Niveaux/niveau4_transparent.png"); //cette surface va permettre de gérer les collisions en regardant directement les pixels de la map
@@ -479,6 +478,24 @@ int main(int argc, char *argv[]){
             //meurt si il y a des pics en bas
             for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
                 int y = dst_perso.y + dst_perso.h-40;  // y coordinate of the top side
+                Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
+                Uint8 r, g, b;
+                SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //recupere les valeurs r,g,b du pixel
+                if (r == 100 && g == 193 && b ==73 && perso == 1) { // Vérifie si le pixel est bleu
+                    mort = 1;
+                }
+                else if (r == 198 && g == 80 && b ==68 && perso == 3){ // Vérifie si le pixel est 
+                    mort = 1;
+                }
+                else if (r == 193 && g == 171 && b == 73 && perso == 4){ // Vérifie si le pixel est
+                    mort = 1;
+                }
+                else if (r == 62 && g == 62 && b == 204&& perso == 2){ // Vérifie si le pixel est 
+                    mort = 1;
+                }            
+            }
+            for (int x = dst_perso.x+xpos_map+95; x < dst_perso.x + dst_perso.w+xpos_map-95; x++) { //parcours les pixels de la hitbox du perso en x
+                int y = dst_perso.y ;  // y coordinate of the top side
                 Uint32 pixel = pixels[y * nb_map_surface->w + x]; //recupere la couleur du pixel
                 Uint8 r, g, b;
                 SDL_GetRGB(pixel, nb_map_surface->format, &r, &g, &b); //recupere les valeurs r,g,b du pixel
