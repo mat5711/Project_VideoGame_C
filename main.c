@@ -255,7 +255,10 @@ int main(int argc, char *argv[]){
     int hauteur_mob_volant2 = 250; //pour faire varier la hauteur du mob, varie entre 0 et 300  
     int vers_le_haut2 = 0; //ce mob commence donc par descendre
     int mob_volant2 = 1; //vaut 1 si le mob est présent et 0 sinon, permet donc de 'tuer' le mob
-    
+    int hauteur_mob_volant3 = 200;
+    int vers_le_haut3 = 1;
+    int mob_volant3 = 1;
+
     SDL_Rect dst_mob_volant_collision = {0, 0, 100, 85}; //hitbox du mob volant, on n'affiche pas ce rectangle, on le prend simplement plus petit pour réduire la hitbox quand on test les collisions avec les mobs volants
             //on utilise ce même rectangle POUR TOUS LES MOBS VOLANTS, on modifie directement les coordonnées en x et y directement dans chaque if de chaque mob volant   
         //fin mobs volants
@@ -581,7 +584,8 @@ int main(int argc, char *argv[]){
 
             // mob sol
             if (mob_sol == 1){
-                dst_mob_sol.x = 2500 - position_mob_sol - compteur_position_perso;
+                dst_mob_sol.y = 205-50-5;
+                dst_mob_sol.x = 4500 - position_mob_sol - compteur_position_perso;
                 if (position_mob_sol <= 200 && vers_gauche == 1){
                     position_mob_sol += 10;
                     x_mob_sol = deplacement_x_mob_sol_arriere(mouvement_sol_arriere);
@@ -632,7 +636,7 @@ int main(int argc, char *argv[]){
 
                     //1er mob volant
             if (mob_volant == 1){ //on regarde si le mob volant numéro 1 est en vie
-                dst_mob_volant.x = 900 - compteur_position_perso; // Pour que le mob volant reste sur LA MÊME ligne verticale quand le perso bouge
+                dst_mob_volant.x = 1100 - compteur_position_perso; // Pour que le mob volant reste sur LA MÊME ligne verticale quand le perso bouge
                 dst_mob_volant.y = 960-350-hauteur_mob_volant;
 
                 dst_mob_volant_collision.x = dst_mob_volant.x;
@@ -664,7 +668,7 @@ int main(int argc, char *argv[]){
 
                 //2ème mob volant
             if (mob_volant2 == 1){ //on regarde si le mob volant numéro 2 est en vie
-                dst_mob_volant.x = 1100 - compteur_position_perso;
+                dst_mob_volant.x = 2400 - compteur_position_perso;
                 dst_mob_volant.y = 960-350-hauteur_mob_volant2; // ATTENTION : ici il faut mettre la hauteur mob volant qui correspond au numéro du bon mob
 
                 dst_mob_volant_collision.x = dst_mob_volant.x;
@@ -691,9 +695,39 @@ int main(int argc, char *argv[]){
                 else if (attaque_status == 1 && collision(&dst_perso, &dst_mob_volant_collision) != 0){
                     mob_volant2=0;
                 }
-                //fin mob volant 2
+            }//fin mob volant 2
 
-            }
+                //3ème mob volant
+            if (mob_volant3 == 1){ //on regarde si le mob volant numéro 2 est en vie
+                dst_mob_volant.x = 4670 - compteur_position_perso;
+                dst_mob_volant.y = 240-hauteur_mob_volant3; // ATTENTION : ici il faut mettre la hauteur mob volant qui correspond au numéro du bon mob
+
+                dst_mob_volant_collision.x = dst_mob_volant.x;
+                dst_mob_volant_collision.y = dst_mob_volant.y-40; // on améliore la hit box du mob volant
+                
+                if (hauteur_mob_volant3 < 300 && vers_le_haut3 == 1){
+                    hauteur_mob_volant3 += 10;
+                }
+                else if (hauteur_mob_volant3 >= 0 && vers_le_haut3 == 0){
+                    hauteur_mob_volant3 -= 10;
+                }
+                else if (vers_le_haut3 == 1){
+                    vers_le_haut3 = 0;
+                }
+                else{
+                    vers_le_haut3 = 1;
+                }
+                SDL_RenderCopy(renderer, texture_mob_volant, &src_mob_volant, &dst_mob_volant);  
+                
+                //collision avec le mob volant 3 et attaque
+                if (collision(&dst_perso, &dst_mob_volant_collision) != 0 && !attaque_status){ //attention il n'y a pas de collision lorsque la fonction collision renvoie 0
+                    mort = 1;
+                }
+                else if (attaque_status == 1 && collision(&dst_perso, &dst_mob_volant_collision) != 0){
+                    mob_volant3=0;
+                }
+            }//fin mob volant 3
+
             //fin mobs volants
 
  
@@ -831,12 +865,12 @@ int main(int argc, char *argv[]){
                 
                 //Remarque : pour le saut : Un bloc = 50 pixels. Attention, x et y correspondent au point en haut à gauche de l'image
                     
-                if (state[SDL_SCANCODE_RIGHT]) { //la touche droite est appuyée pendant le saut
+                if (state[SDL_SCANCODE_RIGHT] && !collision_mur_droit) { //la touche droite est appuyée pendant le saut
                     xpos_map += 5; // ATTENTION, la map est déjà déplacé avec le if (state[SDL_SCANCODE_RIGHT]) plus bas, donc il ne faut pas trop l'avancer encore ici
                     jump_avant_arriere = 1;
                     compteur_position_perso += 5;
                 }
-                else if (state[SDL_SCANCODE_LEFT]) { //la touche gauche est appuyée pendant le saut
+                else if (state[SDL_SCANCODE_LEFT] && !collision_mur_gauche) { //la touche gauche est appuyée pendant le saut
                     xpos_map -= 5; // même remarque que pour la touche droite
                     jump_avant_arriere = 2;
                     compteur_position_perso -= 5;
@@ -977,6 +1011,7 @@ int main(int argc, char *argv[]){
             if (mort ==1){
                 affiche=0;
                 xpos_map = 200;
+                dst_perso.x = 615;
                 dst_perso.y = 600; //ça va permettre aussi de mettre collision_sol à true
                 mort = 0;
                 compteur_position_perso = 0; //on remet à 0 le compteur de la position du perso, pour réinitialiser les mobs
