@@ -225,12 +225,12 @@ int main(int argc, char *argv[]){
     SDL_Texture* texture_piece_cpt = SDL_CreateTextureFromSurface(renderer, piece_surface);
     SDL_FreeSurface(piece_surface);
     SDL_Rect src_piece = {0, 0, 150, 100}; // pour prendre la bonne frame dans le sprite
-    SDL_Rect dst_piece = {0, 0, 150, 100};
+    SDL_Rect dst_piece = {0, 0, 150, 100}; // ATTENTION : représente le compteur de piece
         //texture piece à poser sur la map
     SDL_Surface* piece_surface_map = IMG_Load("static/piece/piece_transparent.png");
     SDL_Texture* texture_piece_map = SDL_CreateTextureFromSurface(renderer, piece_surface_map);
     SDL_FreeSurface(piece_surface_map);
-    SDL_Rect dst_piece_map = {900, 709, 35, 35}; // on a un seul destination pour afficher la pièce, car on change les coordonnées à chaque fois dans chaque if de chaque pièce
+    SDL_Rect dst_piece_map = {900, 704, 35, 35}; // on a un seul destination pour afficher la pièce, car on change les coordonnées à chaque fois dans chaque if de chaque pièce
     int piece1 = 1; //vaut 1 si la pièce est présente et 0 sinon, permet donc de faire disparaitre la pièce
     int piece2 = 1; //vaut 1 si la pièce est présente et 0 sinon, permet donc de faire disparaitre la pièce
     int piece3 = 1; //vaut 1 si la pièce est présente et 0 sinon, permet donc de faire disparaitre la pièce
@@ -729,7 +729,7 @@ int main(int argc, char *argv[]){
                 en_chute = 1;
             }
 
-            if (en_chute && dst_perso.y < 760){ // CHUTE PERSO : ATTENTION il faut que ce soit strictement inférieur à 760 sinon le perso sort enfaite de la fenêtre car le perso fait une taille de 200 et la map fait une taille de 960 en y, donc il doit etre inférieur à 760+200
+            if (en_chute && dst_perso.y <= 710){ // CHUTE PERSO : ATTENTION il faut que ce soit strictement inférieur à 710 car on fait descendre le perso ensuite de 50 pixel au max et le perso mesure 200 pixels de hauteur et la fenêtre fait 960 pixels en y, donc sinon le perso sortirait de la map
                 if (attaque_status == 1){ //le perso ne peut pas attaquer pendant le saut
                     attaque_status = 0;
                 }
@@ -969,7 +969,7 @@ int main(int argc, char *argv[]){
 
         
 
-            if(dst_perso.y >= 760){ // Perso tombe dans le vide, car sa hauteur est trop basse. ATTENTION : ça doit obligatoirement être placé après le bloc if qui gère la chute
+            if(dst_perso.y > 710){ // Perso tombe dans le vide, car sa hauteur est trop basse. ATTENTION : ça doit obligatoirement être placé après le bloc if qui gère la chute
                 mort = 1;
             }   
 
@@ -977,7 +977,7 @@ int main(int argc, char *argv[]){
             if (mort ==1){
                 affiche=0;
                 xpos_map = 200;
-                dst_perso.y = 610; //ça va permettre aussi de mettre collision_sol à true
+                dst_perso.y = 600; //ça va permettre aussi de mettre collision_sol à true
                 mort = 0;
                 compteur_position_perso = 0; //on remet à 0 le compteur de la position du perso, pour réinitialiser les mobs
                 nb_mort+=1;
@@ -1001,6 +1001,7 @@ int main(int argc, char *argv[]){
         }
 
 
+        printf("dst_perso.y = %d\n", dst_perso.y);
         // Mettre à jour l'affichage
         SDL_RenderPresent(renderer); //affiche l'ecran
         SDL_Delay(80); 
