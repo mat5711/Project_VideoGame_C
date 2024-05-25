@@ -389,7 +389,6 @@ int main(int argc, char *argv[]){
             switch (event.key.keysym.sym) {
             case SDLK_TAB:
                 idfiche = 0;
-                printf("test");
                 break;  
             }   
         }
@@ -796,6 +795,17 @@ int main(int argc, char *argv[]){
                     jump_avant_arriere = 0;
                 }
 
+                if (collision_mur_droit == true && mouvement_arriere == 0){ // Pour éviter les bugs de collisions et que le perso traverse le coin de la plateforme
+                    xpos_map -= 20;
+                    compteur_position_perso -= 20;
+                }
+
+                if (collision_mur_gauche == true && mouvement_avant == 0){ // Pour éviter les bugs de collisions et que le perso traverse le coin de la plateforme
+                    xpos_map += 20;
+                    compteur_position_perso += 20;
+                }
+
+
                 if (mouvement_arriere == 0){
                     x = 0;
                     y = 400;
@@ -1036,7 +1046,6 @@ int main(int argc, char *argv[]){
         }
 
 
-        printf("dst_perso.y = %d\n", dst_perso.y);
         // Mettre à jour l'affichage
         SDL_RenderPresent(renderer); //affiche l'ecran
         SDL_Delay(80); 
