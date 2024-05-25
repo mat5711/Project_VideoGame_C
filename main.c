@@ -30,7 +30,7 @@ SDL_Rect button_niveau1_dst= {100, 350, 600,200 };
 SDL_Rect button_niveau2_dst= {800, 350, 600,200 };
 SDL_Rect button_niveau3_dst= {100, 650, 600,200 };
 SDL_Rect button_niveau4_dst= {800, 650, 600,200 };
-SDL_Rect go_back_boutton_dst = {1400, 850, 50,50 };
+SDL_Rect go_back_boutton_dst = {1430, 870, 50,50 };
 SDL_Rect dst_idfiche = {80, 80, 1500-160, 960-160};
 
 extern const int screen_width,scren_height; //taille de la fenetre
@@ -175,8 +175,8 @@ int main(int argc, char *argv[]){
     SDL_Texture* tex_image_jeu = load_texture(renderer, "static/PP2I_logo.png");
     SDL_Texture* tex_plage = load_texture(renderer, "static/plage__1___1_.jpg");
     SDL_Texture* tex_bar = load_texture(renderer, "static/bar1.jpg");
-    SDL_Texture* tex_button_niveau3 = load_texture(renderer, "static/coming_soon.png");
-    SDL_Texture* tex_button_niveau4 = load_texture(renderer, "static/coming_soon.png");
+    SDL_Texture* tex_button_niveau3 = load_texture(renderer, "static/niveau3.png");
+    SDL_Texture* tex_button_niveau4 = load_texture(renderer, "static/niveau4.png");
     SDL_Texture* tex_go_back_boutton = load_texture(renderer, "static/bouton_retour_arriere.png");
 
 
