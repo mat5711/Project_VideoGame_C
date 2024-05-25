@@ -22,9 +22,9 @@ int deplacement_en_y_arriere(int mvt);
 
 
 SDL_Rect name_dst = {450, 100, 600,200 };
-SDL_Rect button_play_dst = {350, 330, 800,300 };
+SDL_Rect button_play_dst = {400, 330, 700, 466};
 SDL_Rect button_quit_dst = {1310, 770, 120, 120 };
-SDL_Rect logo_button_play_dst = {500, 300, 450, 380 };
+
 
 SDL_Rect button_niveau1_dst= {100, 350, 600,200 };
 SDL_Rect button_niveau2_dst= {800, 350, 600,200 };
@@ -170,8 +170,7 @@ int main(int argc, char *argv[]){
 
 
     SDL_Texture* tex_fond_menu = load_texture(renderer, "static/fond_menu.png");
-    SDL_Texture* tex_fond_button_play = load_texture(renderer, "static/background_play_button.png");
-    SDL_Texture* tex_button_play = load_texture(renderer, "static/play_button.png");
+    SDL_Texture* tex_fond_button_play = load_texture(renderer, "static/bouton_start.png");
     SDL_Texture* tex_button_quit = load_texture(renderer,"static/exit_button.png");
     SDL_Texture* tex_image_jeu = load_texture(renderer, "static/PP2I_logo.png");
     SDL_Texture* tex_plage = load_texture(renderer, "static/plage__1___1_.jpg");
@@ -397,9 +396,9 @@ int main(int argc, char *argv[]){
             SDL_RenderCopy(renderer, tex_image_jeu, NULL, &name_dst);
             SDL_RenderCopy(renderer, tex_button_quit, NULL, &button_quit_dst);
             SDL_RenderCopy(renderer, tex_fond_button_play, NULL, &button_play_dst);
-            SDL_RenderCopy(renderer, tex_button_play, NULL, &logo_button_play_dst);
         }
         if(affiche == 1){
+            SDL_RenderCopy(renderer, tex_fond_menu, NULL, NULL);
             SDL_RenderCopy(renderer, tex_image_jeu, NULL, &name_dst);
             SDL_RenderCopy(renderer, tex_plage, NULL, &button_niveau1_dst);
             SDL_RenderCopy(renderer, tex_bar, NULL, &button_niveau2_dst);
