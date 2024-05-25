@@ -35,7 +35,7 @@ SDL_Rect dst_idfiche = {80, 80, 1500-160, 960-160};
 
 extern const int screen_width,scren_height; //taille de la fenetre
 
-SDL_Rect dst_perso = {1500/2-135, 610, 200, 200}; // correspond au coordonnées en (x,y) du perso sur la map et de sa taille (largeur, hauteur)
+SDL_Rect dst_perso = {1500/2-135, 600, 200, 200}; // correspond au coordonnées en (x,y) du perso sur la map et de sa taille (largeur, hauteur)
 
 
 
@@ -175,12 +175,12 @@ int main(int argc, char *argv[]){
     SDL_Texture* tex_image_jeu = load_texture(renderer, "static/PP2I_logo.png");
     SDL_Texture* tex_plage = load_texture(renderer, "static/plage__1___1_.jpg");
     SDL_Texture* tex_bar = load_texture(renderer, "static/bar1.jpg");
-    SDL_Texture* tex_button_niveau3 = load_texture(renderer, "static/PP2I_image.webp");
-    SDL_Texture* tex_button_niveau4 = load_texture(renderer, "static/PP2I_image.webp");
-    SDL_Texture* tex_go_back_boutton = load_texture(renderer, "static/PP2I_image.webp");
+    SDL_Texture* tex_button_niveau3 = load_texture(renderer, "static/coming_soon.png");
+    SDL_Texture* tex_button_niveau4 = load_texture(renderer, "static/coming_soon.png");
+    SDL_Texture* tex_go_back_boutton = load_texture(renderer, "static/bouton_retour_arriere.png");
 
 
-    SDL_Surface* nb_map_surface = IMG_Load("static/Niveaux/niveau4_transparent.png"); //cette surface va permettre de gérer les collisions en regardant directement les pixels de la map
+    SDL_Surface* nb_map_surface = IMG_Load("static/Niveaux/niveau_final_plage.png"); //cette surface va permettre de gérer les collisions en regardant directement les pixels de la map
     SDL_Texture* tex_map = SDL_CreateTextureFromSurface(renderer, nb_map_surface);
     Uint32* pixels = (Uint32*)nb_map_surface->pixels;
 
@@ -410,7 +410,7 @@ int main(int argc, char *argv[]){
             SDL_Rect map_src = {xpos_map, 0, 1500, 960};
             SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
             SDL_RenderCopy(renderer, tex_map, &map_src, NULL); //prend seulement la partie de la map qui est dans map_src mais l'affiche sur toute notre fenêtre, car on a mis NULL pour dstrect (dernier paramètre)
-            SDL_RenderCopy(renderer, tex_map_coloriee, &map_src, NULL);
+            //SDL_RenderCopy(renderer, tex_map_coloriee, &map_src, NULL);
 
         }
         if (fond == 1 && affiche == 3){
