@@ -13,6 +13,7 @@ int compteur_piece_x(int cpt){
     else if (cpt == 3){
         return 150;
     }
+    return 0;
 }
 
 int compteur_piece_y(int cpt){
@@ -28,4 +29,5 @@ int compteur_piece_y(int cpt){
     else if (cpt == 3){
         return 100;
     }
+    return 0;
 }

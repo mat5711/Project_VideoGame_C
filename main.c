@@ -181,7 +181,7 @@ int main(int argc, char *argv[]){
 
 
     SDL_Surface* nb_map_surface = IMG_Load("static/Niveaux/niveau_final_plage.png"); //cette surface va permettre de gérer les collisions en regardant directement les pixels de la map
-    SDL_Texture* tex_map = SDL_CreateTextureFromSurface(renderer, nb_map_surface);
+    //SDL_Texture* tex_map = SDL_CreateTextureFromSurface(renderer, nb_map_surface);
     Uint32* pixels = (Uint32*)nb_map_surface->pixels;
 
     SDL_Surface* fiche_identite_perso = IMG_Load("static/fiche_identite.png");
@@ -194,7 +194,6 @@ int main(int argc, char *argv[]){
 
 
     int xpos_map = 200;
-    SDL_Rect map_src = {xpos_map, 0, 1500, 960};
 
     SDL_Surface* tmp = IMG_Load("static/Personnages/base.png");
     SDL_Texture* perso_texture = SDL_CreateTextureFromSurface(renderer, tmp);
@@ -1076,7 +1075,10 @@ int main(int argc, char *argv[]){
 
 
 Quit :
+    if (nb_map_surface != NULL) {
     SDL_FreeSurface(nb_map_surface);
+    }
+
     if (window != NULL){
         SDL_DestroyWindow(window);
     }
@@ -1086,7 +1088,6 @@ Quit :
     if (texture != NULL){
         SDL_DestroyTexture(texture);
     }
-
     Mix_FreeMusic(bgMusic);
     bgMusic = NULL;
     Mix_CloseAudio();
