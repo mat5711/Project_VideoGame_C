@@ -188,9 +188,9 @@ int main(int argc, char *argv[]){
     SDL_Texture* tex_idfiche = SDL_CreateTextureFromSurface(renderer, fiche_identite_perso);
     SDL_FreeSurface(fiche_identite_perso);
 
-    SDL_Surface* map_coloriee = IMG_Load("static/Niveaux/niveau_test_texture.png");
-    SDL_Texture* tex_map_coloriee = SDL_CreateTextureFromSurface(renderer, map_coloriee);
-    SDL_FreeSurface(map_coloriee);
+    SDL_Surface* map_coloriee_plage = IMG_Load("static/Niveaux/niveau_final_plage_transp.png");
+    SDL_Texture* tex_map_coloriee_plage = SDL_CreateTextureFromSurface(renderer, map_coloriee_plage);
+    SDL_FreeSurface(map_coloriee_plage);
 
 
     int xpos_map = 200;
@@ -297,7 +297,7 @@ int main(int argc, char *argv[]){
     bool collision_plafond = false; //vaut true si le perso touche le plafond
     bool collision_sol = true; //vaut true si le perso touche le sol
 
-    int perso = 0; //variable permettant de savoir quel perso est selectionné 1 = mathieu | 2 = ingrid | 3 = manu | 4 = thomas
+    int perso = 1; //variable permettant de savoir quel perso est selectionné 1 = mathieu | 2 = ingrid | 3 = manu | 4 = thomas
     int mort = 0; //variable permettant de savoir si le perso est mort 0 = non | 1 = oui
     int nb_mort = 0; //variable permettant de savoir combien de fois le perso est mort
     int idfiche = 0;
@@ -411,8 +411,8 @@ int main(int argc, char *argv[]){
         if (fond == 0 && affiche == 3){
             SDL_Rect map_src = {xpos_map, 0, 1500, 960};
             SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
-            SDL_RenderCopy(renderer, tex_map, &map_src, NULL); //prend seulement la partie de la map qui est dans map_src mais l'affiche sur toute notre fenêtre, car on a mis NULL pour dstrect (dernier paramètre)
-            //SDL_RenderCopy(renderer, tex_map_coloriee, &map_src, NULL);
+            //SDL_RenderCopy(renderer, tex_map, &map_src, NULL); //prend seulement la partie de la map qui est dans map_src mais l'affiche sur toute notre fenêtre, car on a mis NULL pour dstrect (dernier paramètre)
+            SDL_RenderCopy(renderer, tex_map_coloriee_plage, &map_src, NULL);
 
         }
         if (fond == 1 && affiche == 3){
@@ -469,7 +469,7 @@ int main(int argc, char *argv[]){
                 if (r == 100 && g == 193 && b ==73 && perso == 1) { // Vérifie si le pixel est bleu
                     mort = 1;
                 }
-                else if (r == 198 && g == 80 && b ==68 && perso == 3){
+                else if (r == 198 && g == 80 && b == 68 && perso == 3){
                     mort = 1;
                 }
                 else if (r == 193 && g == 171 && b == 73 && perso == 4){
@@ -489,13 +489,13 @@ int main(int argc, char *argv[]){
                 if (r == 100 && g == 193 && b ==73 && perso == 1) { // Vérifie si le pixel est bleu
                     mort = 1;
                 }
-                else if (r == 198 && g == 80 && b ==68 && perso == 3){
+                else if (r == 198 && g == 80 && b == 68 && perso == 3){
                     mort = 1;
                 }
                 else if (r == 193 && g == 171 && b == 73 && perso == 4){
                     mort = 1;
                 }
-                else if (r == 62 && g == 62 && b == 204&& perso == 2){
+                else if (r == 62 && g == 62 && b == 204 && perso == 2){
                     mort = 1;
                 }    
             }
@@ -508,7 +508,7 @@ int main(int argc, char *argv[]){
                 if (r == 100 && g == 193 && b ==73 && perso == 1) { // Vérifie si le pixel est bleu
                     mort = 1;
                 }
-                else if (r == 198 && g == 80 && b ==68 && perso == 3){ // Vérifie si le pixel est 
+                else if (r == 198 && g == 80 && b == 68 && perso == 3){ // Vérifie si le pixel est 
                     mort = 1;
                 }
                 else if (r == 193 && g == 171 && b == 73 && perso == 4){ // Vérifie si le pixel est
@@ -544,7 +544,8 @@ int main(int argc, char *argv[]){
 
 
             if (piece1 == 1){ //la pièce 1 n'a pas été récupéré
-                dst_piece_map.x = 1500 - compteur_position_perso; //on fait bouger la pièce avec la map
+                dst_piece_map.x = 3800 - compteur_position_perso; //on fait bouger la pièce avec la map
+                dst_piece_map.y = 704;
                 if (collision(&dst_perso, &dst_piece_map) != 0){ //si le perso touche la pièce
                     piece1 = 0; //la pièce disparait
                     compteur_piece ++; //on incrémente le compteur de pièces
@@ -556,7 +557,8 @@ int main(int argc, char *argv[]){
 
 
             if (piece2 == 1){ //la pièce 1 n'a pas été récupéré
-                dst_piece_map.x = 1700 - compteur_position_perso; //on fait bouger la pièce avec la map
+                dst_piece_map.x = 2000 - compteur_position_perso; //on fait bouger la pièce avec la map
+                dst_piece_map.y = 404;
                 if (collision(&dst_perso, &dst_piece_map) != 0){ //si le perso touche la pièce
                     piece2 = 0; //la pièce disparait
                     compteur_piece ++; //on incrémente le compteur de pièces
@@ -568,7 +570,8 @@ int main(int argc, char *argv[]){
 
 
             if (piece3 == 1){ //la pièce 1 n'a pas été récupéré
-                dst_piece_map.x = 1800 - compteur_position_perso; //on fait bouger la pièce avec la map
+                dst_piece_map.x = 9500 - compteur_position_perso; //on fait bouger la pièce avec la map
+                dst_piece_map.y = 404;
                 if (collision(&dst_perso, &dst_piece_map) != 0){ //si le perso touche la pièce
                     piece3 = 0; //la pièce disparait
                     compteur_piece ++; //on incrémente le compteur de pièces
@@ -1029,8 +1032,9 @@ int main(int argc, char *argv[]){
                 mob_sol = 1;
                 mob_volant = 1;
                 mob_volant2 = 1;
-                hauteur_mob_volant = 0;
-                hauteur_mob_volant2 = 250;
+                mob_volant3 = 1;
+                //hauteur_mob_volant = 0;
+                //hauteur_mob_volant2 = 250;
                 compteur_piece = 0;
                 piece1 = 1;
                 piece2 = 1;
