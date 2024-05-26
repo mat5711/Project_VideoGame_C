@@ -1018,7 +1018,13 @@ int main(int argc, char *argv[]){
 
             if(dst_perso.y > 710){ // Perso tombe dans le vide, car sa hauteur est trop basse. ATTENTION : ça doit obligatoirement être placé après le bloc if qui gère la chute
                 mort = 1;
-            }   
+            }  
+
+            if (xpos_map >= 10330){
+            affiche = 0;
+            mort = 1;
+            nb_mort = nb_mort - 1;
+            } 
 
 
             if (mort ==1){
@@ -1048,6 +1054,8 @@ int main(int argc, char *argv[]){
         if (idfiche == 1){
             SDL_RenderCopy(renderer, tex_idfiche, NULL, &dst_idfiche);
         }
+
+        
 
 
         // Mettre à jour l'affichage

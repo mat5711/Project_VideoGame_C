@@ -3,7 +3,7 @@ CC=gcc
 LDFLAGS=-lSDL2 -lSDL2_image -lSDL2_mixer
 CFLAGS= -std=gnu11 -Wall -pedantic -O3 -g -fsanitize=address
 SRCS = main.c fonction_annexe.c fonctions_deplacements.c compteur_piece.c
-OBJS = $(SRCS:.c=.o) 
+OBJS = $(SRCS:.c=.o)
 
 all : $(TARGET)
 
@@ -11,7 +11,7 @@ $(TARGET): $(OBJS)
 	$(CC) $^ $(LDFLAGS) $(CFLAGS) -o $@
 	./$@
 	
-try: $(OBJS)
+test: $(OBJS)
 	$(CC) $^ $(LDFLAGS) $(CFLAGS) -o $(TARGET)
 
 
