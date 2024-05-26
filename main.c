@@ -12,6 +12,7 @@
 
 #define TILE_SIZE 50;
 
+
 int deplacement_en_x_avant(int mvt);
 
 int deplacement_en_y_avant(int mvt);
@@ -37,7 +38,7 @@ extern const int screen_width,scren_height; //taille de la fenetre
 
 SDL_Rect dst_perso = {1500/2-135, 600, 200, 200}; // correspond au coordonnées en (x,y) du perso sur la map et de sa taille (largeur, hauteur)
 
-
+Mix_Music *bgMusic =NULL;
 
 int main(int argc, char *argv[]){
 
@@ -416,6 +417,8 @@ int main(int argc, char *argv[]){
         }
         if (fond == 1 && affiche == 3){
             SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
+            
+            
         }
 
 
@@ -635,7 +638,7 @@ int main(int argc, char *argv[]){
             src_mob_volant.y = y_mob_volant;
             compteur_volant++;
 
-                    //1er mob volant
+            //1er mob volant
             if (mob_volant == 1){ //on regarde si le mob volant numéro 1 est en vie
                 dst_mob_volant.x = 1100 - compteur_position_perso; // Pour que le mob volant reste sur LA MÊME ligne verticale quand le perso bouge
                 dst_mob_volant.y = 960-350-hauteur_mob_volant;
@@ -1088,7 +1091,9 @@ Quit :
     if (texture != NULL){
         SDL_DestroyTexture(texture);
     }
+    if (bgMusic != NULL) {
     Mix_FreeMusic(bgMusic);
+    }
     bgMusic = NULL;
     Mix_CloseAudio();
 
