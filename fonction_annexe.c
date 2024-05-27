@@ -77,19 +77,6 @@ SDL_Texture* load_texture(SDL_Renderer *renderer, const char *path){
 }
 
 
-void Quit_SDL(SDL_Window *window, SDL_Renderer *renderer, SDL_Texture *texture){
-    if (NULL != texture){
-        SDL_DestroyTexture(texture);
-    }
-    if (NULL != renderer){
-        SDL_DestroyRenderer(renderer);
-    }
-    if (NULL != window){
-        SDL_DestroyWindow(window);
-    }
-    SDL_Quit();
-}
-
 
 int collision(SDL_Rect* rect1, SDL_Rect* rect2){
     // Pas de collision

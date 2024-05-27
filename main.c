@@ -193,6 +193,10 @@ int main(int argc, char *argv[]){
     SDL_Texture* tex_map_coloriee_plage = SDL_CreateTextureFromSurface(renderer, map_coloriee_plage);
     SDL_FreeSurface(map_coloriee_plage);
 
+    SDL_Surface* map_coloriee_bar = IMG_Load("static/Niveaux/niveau_final_bar.png");
+    SDL_Texture* tex_map_coloriee_bar = SDL_CreateTextureFromSurface(renderer, map_coloriee_bar);
+    SDL_FreeSurface(map_coloriee_bar);
+
 
     int xpos_map = 200;
 
@@ -413,11 +417,16 @@ int main(int argc, char *argv[]){
             SDL_RenderCopy(renderer, tex_plage, NULL, NULL);
             //SDL_RenderCopy(renderer, tex_map, &map_src, NULL); //prend seulement la partie de la map qui est dans map_src mais l'affiche sur toute notre fenêtre, car on a mis NULL pour dstrect (dernier paramètre)
             SDL_RenderCopy(renderer, tex_map_coloriee_plage, &map_src, NULL);
+                nb_map_surface = IMG_Load("static/Niveaux/niveau_final_plage.png"); //cette surface va permettre de gérer les collisions en regardant directement les pixels de la map
+                SDL_FreeSurface(nb_map_surface);
+                printf("ok\n");
 
         }
         if (fond == 1 && affiche == 3){
+            SDL_Rect map_src = {xpos_map, 0, 1500, 960};
             SDL_RenderCopy(renderer, tex_bar, NULL, NULL);
-            
+            SDL_RenderCopy(renderer, tex_map_coloriee_bar, &map_src, NULL);
+                
             
         }
 
@@ -1056,6 +1065,10 @@ int main(int argc, char *argv[]){
         if (idfiche == 1){
             SDL_RenderCopy(renderer, tex_idfiche, NULL, &dst_idfiche);
         }
+        //if (nb_map_surface != NULL) {
+        //    SDL_FreeSurface(nb_map_surface);
+        //}
+
 
         
 
