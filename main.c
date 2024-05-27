@@ -1707,9 +1707,6 @@ int main(int argc, char *argv[]){
             SDL_RenderCopy(renderer, tex_idfiche, NULL, &dst_idfiche);
         }
 
-        
-        printf("dst_perso.y = %d\n", dst_perso.y);
-
         // Mettre à jour l'affichage
         SDL_RenderPresent(renderer); //affiche l'ecran
         SDL_Delay(80); 
