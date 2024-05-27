@@ -250,6 +250,10 @@ int main(int argc, char *argv[]){
     SDL_Surface* img_mob_volant = IMG_Load("static/Mobs/ballon.png");
     SDL_Texture* texture_mob_volant = SDL_CreateTextureFromSurface(renderer, img_mob_volant);
     SDL_FreeSurface(img_mob_volant);
+    SDL_Surface* img_mob_volant_bar = IMG_Load("static/Mobs/verre.png");
+    SDL_Texture* texture_mob_volant_bar = SDL_CreateTextureFromSurface(renderer, img_mob_volant_bar);
+    SDL_FreeSurface(img_mob_volant_bar);
+
     int x_mob_volant = 0;
     int y_mob_volant = 0;
     int compteur_volant = 1; // gere le sprite du mob volant, equivalent de mouvement_avant ou mouvement_arriere pour le joueur
@@ -275,6 +279,10 @@ int main(int argc, char *argv[]){
     SDL_Surface* img_mob_sol = IMG_Load("static/Mobs/crabe.png");
     SDL_Texture* texture_mob_sol = SDL_CreateTextureFromSurface(renderer, img_mob_sol);
     SDL_FreeSurface(img_mob_sol);
+    SDL_Surface* img_mob_sol_bar = IMG_Load("static/Mobs/bouteille.png");
+    SDL_Texture* texture_mob_sol_bar = SDL_CreateTextureFromSurface(renderer, img_mob_sol_bar);
+    SDL_FreeSurface(img_mob_sol_bar);
+    
     int x_mob_sol = 0;
     int y_mob_sol = 0;
     int mouvement_sol_avant = 0; //gère le sprite, équivalent de mouvement_avant pour le perso
@@ -1234,8 +1242,8 @@ int main(int argc, char *argv[]){
 
             // mob sol
             if (mob_sol == 1){
-                dst_mob_sol.y = 205-50-5;
-                dst_mob_sol.x = 4500 - position_mob_sol - compteur_position_perso;
+                dst_mob_sol.y = 650;
+                dst_mob_sol.x = 1000 - position_mob_sol - compteur_position_perso;
                 if (position_mob_sol <= 200 && vers_gauche == 1){
                     position_mob_sol += 10;
                     x_mob_sol = deplacement_x_mob_sol_arriere(mouvement_sol_arriere);
@@ -1262,7 +1270,7 @@ int main(int argc, char *argv[]){
                 }
                 
                 
-                SDL_RenderCopy(renderer, texture_mob_sol, &src_mob_sol, &dst_mob_sol);
+                SDL_RenderCopy(renderer, texture_mob_sol_bar, &src_mob_sol, &dst_mob_sol);
                 
 
                 //collsion avec le mob sol et attaque
@@ -1304,7 +1312,7 @@ int main(int argc, char *argv[]){
                 else{
                     vers_le_haut = 1;
                 }
-                SDL_RenderCopy(renderer, texture_mob_volant, &src_mob_volant, &dst_mob_volant);
+                SDL_RenderCopy(renderer, texture_mob_volant_bar, &src_mob_volant, &dst_mob_volant);
             
                 //collision avec le mob volant et attaque
                 if (collision(&dst_perso, &dst_mob_volant_collision) != 0 && !attaque_status){ //attention il n'y a pas de collision lorsque la fonction collision renvoie 0
@@ -1336,7 +1344,7 @@ int main(int argc, char *argv[]){
                 else{
                     vers_le_haut2 = 1;
                 }
-                SDL_RenderCopy(renderer, texture_mob_volant, &src_mob_volant, &dst_mob_volant);  
+                SDL_RenderCopy(renderer, texture_mob_volant_bar, &src_mob_volant, &dst_mob_volant);  
                 
                 //collision avec le mob volant 2 et attaque
                 if (collision(&dst_perso, &dst_mob_volant_collision) != 0 && !attaque_status){ //attention il n'y a pas de collision lorsque la fonction collision renvoie 0
@@ -1367,7 +1375,7 @@ int main(int argc, char *argv[]){
                 else{
                     vers_le_haut3 = 1;
                 }
-                SDL_RenderCopy(renderer, texture_mob_volant, &src_mob_volant, &dst_mob_volant);  
+                SDL_RenderCopy(renderer, texture_mob_volant_bar, &src_mob_volant, &dst_mob_volant);  
                 
                 //collision avec le mob volant 3 et attaque
                 if (collision(&dst_perso, &dst_mob_volant_collision) != 0 && !attaque_status){ //attention il n'y a pas de collision lorsque la fonction collision renvoie 0
