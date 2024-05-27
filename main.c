@@ -856,37 +856,40 @@ int main(int argc, char *argv[]){
 
                 SDL_Rect src_perso = {x, y, 100, 100};
 
+                if (dst_perso.y >= 50){    
+                    if (j==1){
+                        if (collision_plafond){ //si le perso touche le plafond
+                            j=4;
+                            jump_status = 0;
+                        }
+                        else{
+                        dst_perso.y -= 50;
+                        }  
+                    }
+                    else if (j==2){
+                        if (collision_plafond){
+                            j=4;
+                            jump_status = 0;
+                        }
+                        else{
+                        dst_perso.y -= 50;
+                        }
 
-                if (j==1){
-                    if (collision_plafond){ //si le perso touche le plafond
-                        j=4;
-                        jump_status = 0;
                     }
-                    else{
-                    dst_perso.y -= 50;
-                    }  
-                }
-                else if (j==2){
-                    if (collision_plafond){
-                        j=4;
-                        jump_status = 0;
-                    }
-                    else{
-                    dst_perso.y -= 50;
-                    }
+                    else if (j==3){
+                        if (collision_plafond){
+                            j=4;
+                            jump_status = 0;
+                        }
+                        else{
+                        dst_perso.y -= 50;
+                        }
 
-                }
-                else if (j==3){
-                    if (collision_plafond){
-                        j=4;
-                        jump_status = 0;
                     }
-                    else{
-                    dst_perso.y -= 50;
-                    }
-
                 }
-                            
+                else{
+                    j = 4;
+                }
                 
                 //Remarque : pour le saut : Un bloc = 50 pixels_plage. Attention, x et y correspondent au point en haut à gauche de l'image
                     
@@ -1489,38 +1492,41 @@ int main(int argc, char *argv[]){
 
                 SDL_Rect src_perso = {x, y, 100, 100};
 
+                if (dst_perso.y >= 50){                    
+                    if (j==1){
+                        if (collision_plafond){ //si le perso touche le plafond
+                            j=4;
+                            jump_status = 0;
+                        }
+                        else{
+                        dst_perso.y -= 50;
+                        }  
+                    }
+                    else if (j==2){
+                        if (collision_plafond){
+                            j=4;
+                            jump_status = 0;
+                        }
+                        else{
+                        dst_perso.y -= 50;
+                        }
 
-                if (j==1){
-                    if (collision_plafond){ //si le perso touche le plafond
-                        j=4;
-                        jump_status = 0;
                     }
-                    else{
-                    dst_perso.y -= 50;
-                    }  
-                }
-                else if (j==2){
-                    if (collision_plafond){
-                        j=4;
-                        jump_status = 0;
-                    }
-                    else{
-                    dst_perso.y -= 50;
-                    }
+                    else if (j==3){
+                        if (collision_plafond){
+                            j=4;
+                            jump_status = 0;
+                        }
+                        else{
+                        dst_perso.y -= 50;
+                        }
 
+                    }
+                }            
+                else{
+                    j = 4;
                 }
-                else if (j==3){
-                    if (collision_plafond){
-                        j=4;
-                        jump_status = 0;
-                    }
-                    else{
-                    dst_perso.y -= 50;
-                    }
 
-                }
-                            
-                
                 //Remarque : pour le saut : Un bloc = 50 pixels_bar. Attention, x et y correspondent au point en haut à gauche de l'image
                     
                 if (state[SDL_SCANCODE_RIGHT] && !collision_mur_droit) { //la touche droite est appuyée pendant le saut
@@ -1702,8 +1708,7 @@ int main(int argc, char *argv[]){
         }
 
         
-        printf("collision_mur_droit = %d\n", collision_mur_droit);
-        printf("collision_mur_gauche = %d\n", collision_mur_gauche);
+        printf("dst_perso.y = %d\n", dst_perso.y);
 
         // Mettre à jour l'affichage
         SDL_RenderPresent(renderer); //affiche l'ecran
