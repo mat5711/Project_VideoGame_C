@@ -9,62 +9,58 @@
 \begin{document}
     \title{DOCUMENTATION PP2I}
     \date{\today}
-    \author{Ingrid GOMPEL, Mathieu BRIET, Emmanuel GRENIER}
+    \author{Ingrid GOMPEL, Mathieu BREIT, Emmanuel GRENIER}
     \maketitle
     \tableofcontents
     \section{Introduction}
         \paragraph{Introduction}{
             Présentation général du PP2I le contexte\\ \\
-            L'idée qui a été retenue par notre groupe est de faire un jeux ou on incarne des personnages qui nous
-            représente et qui ont un but commun finir le PP2I.\\
-            Pour ce faire nos 4 personnages vont être mis dans des situation  que l'on represente par des niveaux ou qui nous empecherais de travailler afin de
-            finir ce PP2I.\\
-            On a fais un jeux de plateforme ou le joueur doit aller vers la droite pour finir les niveaux. Sur sont chemin il y a des mobs a chaque niveau qui
-            sont mortel pour le joueur.
-            Il y auras des obstacle a traverser et eviter le trou mortels pour le joueur.\\
-            Le joueur auras besoins d'utiliser la fiche d'identité afin d'affichier les faiblesse des 4 personnages pour pouvoir reussir les niveaux.
+            L'idée qui a été retenue par notre groupe est de faire un jeu où on incarne des personnages qui nous
+            représentent et qui ont un but commun : finir le PP2I.\\
+            Pour ce faire nos 4 personnages vont devoir passer des niveaux qui représentent une situation chacun, et des obstacles dans l'aboutissement de ce PP2I.\\
+            Nous avons réalisé un jeu de plateforme dans lequel le joueur doit parcourir l'ensemble de la map pour finir le niveau. Sur son chemin il rencontre des monstres qui sont mortels pour le joueur au moindre contact. Cependant, le joueur à la possibilité d'attaquer et de tuer le monstre.
+            Le joueur va rencontrer des obstacles à franchir lors de son parcours et il devra également éviter de tomber dans le vide.\\
+            Le joueur aura besoin d'utiliser la fiche identité afin d'afficher les faiblesses des 4 personnages pour pouvoir réussir les niveaux.
         }
     \section{Structure du dossier}
         \subsection{Fichier main.c}
             \paragraph{}{
-                Le fichier main contient le corp de notre programme c'est a cette endroit que l'on initialise la SDL et toutes les variables qui utilise les librairies de SDL.
-                Dans ce fichier on retrouve une premiere boucle qui et une deuxieme boucle while qui inclus dans la premiere qui vas gerer les clique de la souris sur l'ecran qui peut affichier
-                la fiche d'identité et qui permet de changer de personnages en jeux. 
+                Le fichier main contient le corps de notre programme, c'est à cet endroit que l'on initialise la bibliothèque SDL2 et toutes les variables et fonctionnalités qui utilisent cette dernière.
+                Dans ce fichier, on retrouve 2 boucles while : la première contenant la deuxième qui va gérer les cliques de la souris sur l'écran ainsi que le changement de personnages dans le jeu. 
             }
         \subsection{fonction\_annexe.c}
         \paragraph{}{
-            Le fichier fonction\_annexe.c contient les fonction pour initialiser la fenetre, le renderer, les boutton pour le menu et les collision pour les mobs.
-            Les fonctions init\_SDL et init\_window\_renderer sont des fonctions qui verifie si la sdl est bien initialiser et bien défine et qui ecrive la cause 
-            de l'erreur dans le terminal si il y en a une.\\
-            La fonction boutton prend en rgument les coordonnée ou on appuie sur la fenetre et renvoie True si c'est dans le rectangle qui nous interesse qui represente un boutton sur le menu.\\
+            Le fichier fonction\_annexe.c contient les fonctions pour initialiser la fenêtre, le renderer, les boutons pour le menu et les collisions pour les mobs.
+            Les fonctions init\_SDL et init\_window\_renderer sont des fonctions qui vérifient si la SDL est bien initialisée et définie et qui renvoient une erreur dans le terminal en cas de problème.\\
+            La fonction bouton prend en argument les coordonnées de l'endroit où l'on est sur la fenêtre et renvoie true si c'est dans le rectangle qui nous intéresse, ce dernier représentant un bouton cliquable dans le menu.\\
         
         
-            La fonction load\_texture permet de renvoyer une Texture crée a partir d'un fichier et ecris les erreur si il y en a dans le terminal cette fonction n'a pas toujours été utiliser.
-            La fonction collision prend 2 SDL rect en argument et dermine si il y a une collision entre les deux rectangle cette fonction a été crée parce que nos hitbox etait trop grande donc il faut que les hitbox soit proche pour avoir une collision 
-            elle est utilisrer pour les pics et les et les mobs.
+            La fonction load\_texture permet de renvoyer une Texture créée à partir d'un fichier et renvoie les éventuelles erreurs.
+            La fonction collision prend en arguments deux SDL_rect en argument et détermine s'il y a une collision entre ces deux rectangles. Cette fonction a été créée pour permettre la collision des hitboxs, qui de par leur taille empêchaient la proximité avec le personnage,
+            elle est également utilisée pour les pics et les mobs.
         }
 
         \subsection{compteur\_piece.c}
         \paragraph*{}{
-            Le fichier fonction compteur\_piece.c sert a afficher le nombre de piece que le joueur a recolter durant une partie
-            en decoupant une image qui affiche 0 a 3 piece collecter on selectionne l'image qui convient lorsque l'on recupere une pièce.
-            Pour l'instant nos niveau ne contienne que 3 pièce alors l'image vas jusqu'a trois pièce.
+            Le fichier fonction compteur\_piece.c sert à afficher le nombre de pièces que le joueur a récolté durant une partie.
+            En découpant une image qui affiche 0 à 3 pièces collectées, on sélectionne l'image qui convient lorsque l'on récupère une pièce.
+            A ce jour, nos niveaux ne permettent que de gagner 3 pièces au maximum.
             \begin{figure}[h]
                 \centering
                 \includegraphics[width=0.5\textwidth]{../static/piece/sprite_piece.png}
-                \caption{image pour utiliser le nombre de piece obtenue}
+                \caption{frame pour afficher le nombre de pièces obtenues}
                 \label{fig:static/peice/sprit_piece.png}
             \end{figure}
             \\
         }
         \subsection{fonctions\_deplacement.c}
         \paragraph*{}{
-            Le fichier fonctions\_deplacement.c contient contient des fonctions tel que deplacement\_en\_x\_arriere qui prennent en argument un int et renvoie un int 
-            le int renvoyer correspond au coordonnée du du sprit que l'on doit utiliser pour faire la course. Ce point correspond au carré en haut a gauche du sprite chercher.
+            Le fichier fonctions\_deplacement.c contient des fonctions telles que deplacement\_en\_x\_arriere prennant en argument un int et renvoyant un int. 
+            L'entier renvoyé correspond aux coordonnées du sprite que l'on doit utiliser pour faire la course. Ce point correspond au carré en haut a gauche du sprite cherché.
             \begin{figure}[H]
                 \centering
                 \includegraphics[width=0.5\textwidth]{../static/Personnages/base.png}
-                \caption{image utiliser pour gerer les deplacement des personnages}
+                \caption{frame utilisée pour afficher les déplacements des personnages}
                 \label{fig:static/Personnages/base.png}
             \end{figure}
 
@@ -72,68 +68,60 @@
             \begin{figure}[H]
                 \centering
                 \includegraphics[width=0.5\textwidth]{../static/Mobs/ballon.png}
-                \caption{image utiliser pour gerer les deplacement des personnages}
+                \caption{frame utilisée pour gérer les déplacements des personnages}
                 \label{fig:static/Personnages/base.png}
             \end{figure}
             
         }
         \subsection{Makefile}
         \paragraph*{}{
-            Le fichier Makefile permet de compiler et d'executer touts les fichiers .c du PP2I.
-            Il comporte plusieur règle : 
+            Le fichier Makefile permet de compiler et d'exécuter tous les fichiers .c du projet.
+            Il comporte plusieurs règles : 
             \begin{itemize}
-                \item \textbf{all} qui lance le jeux apres avoir compiler tous les programme.
-                \item \textbf{test} qui compile tous les fichier .c
-                \item \textbf{clean} qui supprime tous les fichier .o créé lors de la compilation et le fichier execute créé lors de l'execution
-                \item \textbf{reload} qui permet de clean et all utile pour effectuer plusieurs test rapidement
+                \item \textbf{all} : lance le jeu après avoir compilé tous les programmes.
+                \item \textbf{test} : compile tous les fichiers .c
+                \item \textbf{clean} : supprime tous les fichiers .o créés lors de la compilation et le fichier execute créé lors de l'exécution
+                \item \textbf{reload} : permet de "clean all", est utile pour effectuer plusieurs tests rapidement
             \end{itemize}
-            La variable LDFLAGS contiens toutes les bibliotèque qui permettent de compiler relative a SDL.\\
-            La variable CFLAGS contients toutes les bibliotèque nous permettant de coder correctement.\\
-            La variable SRCS contiens tous les fichier .c a compiler.\\
-            La variable OBJS contiens le nom des fichier .c mais en remplacant les .c par des .o.\\ 
+            Les variables LDFLAGS et CFLAGS sont des options de compilation qui permettent d'afficher le plus d'erreurs possibles.\\
+            La variable SRCS contient tous les fichiers .c à compiler.\\
+            La variable OBJS contient le nom des fichiers .o.\\ 
         }
         \subsection{Gestion de projet}
         \paragraph*{}{
-            Ce dossier contient tous les documents relatif a la gestion de projet tous les comptes rendu de réunioin que l'on a fais avec les todo list.
-            Il contient également une matrice RACI un matrice SWOT, un diagramme de Gant et la Documentation du projet.
+            Ce dossier contient tous les documents relatifs à la gestion de projet tels que : les compte-rendus et les Todo list de réunions, une matrice RACI, une matrice SWOT, un diagramme de Gantt ainsi que la documentation du projet.
         }
-        \subsection{static}
+        \subsection{Dossier static}
         \paragraph*{}{
-            Comme son nom l'indique static est un dossier qui regroupe tous les documetn que l'on ne modifie pas les sprit des personnages mob paltefome boutton ,musique et autres.
-            Il contient aussi le fichier text requirement.txt qui contient toutes le librairies a installer en rapport avec SDL pour lancer le jeu.
+            Comme son nom l'indique, static est un dossier qui regroupe tous les documents que l'on ne modifie pas (images, musique, les sprites des personnages et mobs, ...).
+            Il contient aussi le fichier requirement.txt qui indique toutes le librairies à installer  pour lancer le jeu.
         }
         \section{Focntionnement de main.c}
         \paragraph*{}{
-            Le fichier commence par une declaration de variable et des inclusion de bibliotèque nécessaire.
-            Ensuite on initialse des variable dans le main dont deux variable qui permettent de gerer l'affichage : affiche et fond.\\\\
-            affiche indique ce qu'on doit afficher a l'ecran il peut être egale a:
+            Le fichier commence par une déclaration de variables et des inclusions des bibliotèques nécessaires.
+            Ensuite, nous initialisons des variables dans le fichier main, dont deux variables notamment  qui permettent de gérer l'affichage.\\\\
+            La variable "affiche" indique ce qui doit apparaitre à l'écran. Elle peut être égal à :
             \begin{itemize}
-                \item  0 le menu de base de jeux ou on doit cliquer sue jouer.
-                \item 1 le menu ou le joeur selectionne le niveau qu'il veut effectuer.
-                \item 3 le joueur est en jeux dans un monde 
+                \item  0 : le menu de base qui apparait au lancement du jeu.
+                \item 1 : l'interface où le joueur sélectionne le niveau auquel il veut jouer.
+                \item 3 : le joueur est en jeu dans un niveau. 
             \end{itemize}
-            fond indique sur quelle map le joueur se trouve il peut etre égale a :
+            La variable "fond" indique sur quelle map le joueur joue. Elle peut être égale à :
             \begin{itemize}
-                \item  0 le monde 1 de la plage 
-                \item 1 le monde 2 du bar
-                \item 2 le monde 3 de la lune
-                \item 3 le monde 4 du volcan
+                \item 0 : le niveau de la plage. 
+                \item 1 : le niveau du bar.
+                \item 2 : le niveau du volcan.
+                \item 3 : le niveau de la lune.
             \end{itemize}
-            La 2eme boucle while qui est imbriquer dans la premiere gère la partie du programme pour les boutton le changement 
-            de personnage et l'afficahge de la fiche d'identité.\\
-            A la sortie de cette boucle while on vas regarder la valeur de affiche et de fond pout afficher le bon fond.
-            Puis on vas ensuite afficher les élément au dessus du fond toujours en focntion de fond et affiche les mobs les pieces.\\
         }
-            \paragraph*{Collision} {
-                Pour bien gerer les collision on a generer un map en noir et blanc aves ne noir representant les blocs de la map. On vas donc encarder le personnage de pixel dont vas recuperer 
-                la couleur et on verifie si il est noir si c'est le cas on met un collision on empeche le personnage d'aller dans cette direction sauter ou tomber en mettant l'animation qui vas avec.
+            \paragraph*{Collision :} {
+                Pour bien gérer les collisions, nous avons pour chaque niveau, générer la même map mais en noir et blanc. Ainsi, notre algorithme parcours cette map en noir et blanc, et lorsque que le rectangle qui nous sert à afficher notre personnage, rencontre un pixel noir, cela créé une collision et nous empêchons le personnage de se déplacer dans cette direction.
                 
+                De plus, sur ces mêmes maps en noir et blanc, nous avons également placé des carrés de couleurs rouge, vert, jaune et bleu afin de représenter les pics de ces couleurs respectives. Et avec le même principe que ci-dessus, lorsque le rectangle modélisant notre personnage, rencontre un pixel d'une de ces couleurs, nous savons que le personnage se situe sur un pic, et nous pouvons ainsi le faire mourir ou non en fonction du personnage choisi et de la couleur du pic.
                 
-                On aussi mis des pixel rouge representant
-                des pics rouge des pixel vert pics vert, des pixel jaunes des pics jaunes et les pixels bleu des pics bleu.
-                par le même principe on récupère les couleurs de pixel et si le personnage selectionner et le mauvais il meurt et on est rammener au menu princiaple.
+                La collision avec les mobs est gérée par la fonction collison décrite plus haut.
                 
-                La collsion avec les mob est gerer par la fonction collison decrite plus haut.
+                Lorsque le personnage meurt ou gagne le niveau, il revient au menu d'accueil.
             }
 
 
