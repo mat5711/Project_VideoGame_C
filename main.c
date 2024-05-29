@@ -12,15 +12,6 @@
 
 
 
-int deplacement_en_x_avant(int mvt);
-
-int deplacement_en_y_avant(int mvt);
-
-int deplacement_en_x_arriere(int mvt);
-
-int deplacement_en_y_arriere(int mvt);
-
-
 SDL_Rect name_dst = {450, 100, 600,200 };
 SDL_Rect button_play_dst = {400, 330, 700, 466};
 SDL_Rect button_quit_dst = {1310, 770, 120, 120 };
@@ -282,7 +273,9 @@ int main(int argc, char *argv[]){
     SDL_Surface* img_mob_sol_bar = IMG_Load("static/Mobs/bouteille.png");
     SDL_Texture* texture_mob_sol_bar = SDL_CreateTextureFromSurface(renderer, img_mob_sol_bar);
     SDL_FreeSurface(img_mob_sol_bar);
-    
+
+    SDL_Rect dst_mob_sol_collision = {0, 0 , 10, 70};
+
     int x_mob_sol = 0;
     int y_mob_sol = 0;
     int mouvement_sol_avant = 0; //gère le sprite, équivalent de mouvement_avant pour le perso
@@ -297,7 +290,7 @@ int main(int argc, char *argv[]){
     SDL_Event event; 
     int running = 1 ;
 
-    int mouvement_avant = 0;
+    int mouvement_avant = 0; //gère le sprite 
     int x = 0; // Position en x du sprite, vaut 0 de base pour afficher la première sprite au début du jeu
     int y = 0; // Position en y du sprite, vaut 0 de base pour afficher la première sprite au début du jeu
     int mouvement_arriere = 0;
@@ -1258,6 +1251,10 @@ int main(int argc, char *argv[]){
             if (mob_sol == 1){
                 dst_mob_sol.y = 650;
                 dst_mob_sol.x = 4000 - position_mob_sol - compteur_position_perso;
+
+                dst_mob_sol_collision.x = dst_mob_sol.x + 115;
+                dst_mob_sol_collision.y = dst_mob_sol.y + 40; // COLLISION : on améliore la hit box du mob sol, SERT UNIQUEMENT POUR LA COLLISION
+
                 if (position_mob_sol <= 200 && vers_gauche == 1){
                     position_mob_sol += 10;
                     x_mob_sol = deplacement_x_mob_sol_arriere(mouvement_sol_arriere);
@@ -1288,10 +1285,10 @@ int main(int argc, char *argv[]){
                 
 
                 //collsion avec le mob sol et attaque
-                if (collision(&dst_perso, &dst_mob_sol) != 0 && !attaque_status){
+                if (collision(&dst_perso, &dst_mob_sol_collision) != 0 && !attaque_status){
                     mort = 1;
                 } 
-                else if (attaque_status == 1 && collision(&dst_perso, &dst_mob_sol) != 0){
+                else if (attaque_status == 1 && collision(&dst_perso, &dst_mob_sol_collision) != 0){
                     mob_sol=0;
                 }
             } 
