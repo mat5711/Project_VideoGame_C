@@ -1057,7 +1057,7 @@ int main(int argc, char *argv[]){
             nb_mort = nb_mort - 1;
             SDL_RenderCopy(renderer,tex_win_screen,NULL,NULL);
             SDL_RenderPresent(renderer);
-            SDL_Delay(2000);
+            SDL_Delay(700);
             } 
 
 
@@ -1700,7 +1700,7 @@ int main(int argc, char *argv[]){
             nb_mort = nb_mort - 1;
             SDL_RenderCopy(renderer,tex_win_screen,NULL,NULL);
             SDL_RenderPresent(renderer);
-            SDL_Delay(2000);
+            SDL_Delay(700);
             } 
 
 
