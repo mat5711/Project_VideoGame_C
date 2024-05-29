@@ -1214,7 +1214,7 @@ int main(int argc, char *argv[]){
 
 
             if (piece1 == 1){ //la pièce 1 n'a pas été récupéré
-                dst_piece_map.x = 3800 - compteur_position_perso; //on fait bouger la pièce avec la map
+                dst_piece_map.x = 2500 - compteur_position_perso; //on fait bouger la pièce avec la map
                 dst_piece_map.y = 704;
                 if (collision(&dst_perso, &dst_piece_map) != 0){ //si le perso touche la pièce
                     piece1 = 0; //la pièce disparait
@@ -1257,7 +1257,7 @@ int main(int argc, char *argv[]){
             // mob sol
             if (mob_sol == 1){
                 dst_mob_sol.y = 650;
-                dst_mob_sol.x = 1000 - position_mob_sol - compteur_position_perso;
+                dst_mob_sol.x = 4000 - position_mob_sol - compteur_position_perso;
                 if (position_mob_sol <= 200 && vers_gauche == 1){
                     position_mob_sol += 10;
                     x_mob_sol = deplacement_x_mob_sol_arriere(mouvement_sol_arriere);
@@ -1340,7 +1340,7 @@ int main(int argc, char *argv[]){
 
                 //2ème mob volant
             if (mob_volant2 == 1){ //on regarde si le mob volant numéro 2 est en vie
-                dst_mob_volant.x = 2400 - compteur_position_perso;
+                dst_mob_volant.x = 7000 - compteur_position_perso;
                 dst_mob_volant.y = 960-350-hauteur_mob_volant2; // ATTENTION : ici il faut mettre la hauteur mob volant qui correspond au numéro du bon mob
 
                 dst_mob_volant_collision.x = dst_mob_volant.x;
@@ -1371,8 +1371,8 @@ int main(int argc, char *argv[]){
 
                 //3ème mob volant
             if (mob_volant3 == 1){ //on regarde si le mob volant numéro 2 est en vie
-                dst_mob_volant.x = 4670 - compteur_position_perso;
-                dst_mob_volant.y = 240-hauteur_mob_volant3; // ATTENTION : ici il faut mettre la hauteur mob volant qui correspond au numéro du bon mob
+                dst_mob_volant.x = 5100 - compteur_position_perso;
+                dst_mob_volant.y = 610-hauteur_mob_volant3; // ATTENTION : ici il faut mettre la hauteur mob volant qui correspond au numéro du bon mob
 
                 dst_mob_volant_collision.x = dst_mob_volant.x;
                 dst_mob_volant_collision.y = dst_mob_volant.y-40; // on améliore la hit box du mob volant
