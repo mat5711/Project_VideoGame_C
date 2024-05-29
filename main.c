@@ -1081,7 +1081,7 @@ int main(int argc, char *argv[]){
                 piece3 = 1;
                 SDL_RenderCopy(renderer,tex_game_over,NULL,NULL);
                 SDL_RenderPresent(renderer);
-                SDL_Delay(1000);
+                SDL_Delay(700);
             }
 
 
@@ -1724,7 +1724,7 @@ int main(int argc, char *argv[]){
                 piece3 = 1;
                 SDL_RenderCopy(renderer,tex_game_over,NULL,NULL);
                 SDL_RenderPresent(renderer);
-                SDL_Delay(1000);
+                SDL_Delay(700);
             }
 
 
