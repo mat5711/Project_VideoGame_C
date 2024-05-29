@@ -9,6 +9,6 @@
 \contentsline {subsection}{\numberline {2.3}compteur\_piece.c}{2}{}%
 \contentsline {subsection}{\numberline {2.4}fonctions\_deplacement.c}{3}{}%
 \contentsline {subsection}{\numberline {2.5}Makefile}{5}{}%
-\contentsline {subsection}{\numberline {2.6}Gestion de projet}{6}{}%
-\contentsline {subsection}{\numberline {2.7}static}{6}{}%
+\contentsline {subsection}{\numberline {2.6}Gestion de projet}{5}{}%
+\contentsline {subsection}{\numberline {2.7}Dossier static}{6}{}%
 \contentsline {section}{\numberline {3}Focntionnement de main.c}{6}{}%

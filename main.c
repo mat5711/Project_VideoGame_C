@@ -199,7 +199,7 @@ int main(int argc, char *argv[]){
     SDL_FreeSurface(map_coloriee_bar);
 
 
-    int xpos_map = 200;
+    int xpos_map = 10300;
 
     SDL_Surface* tmp = IMG_Load("static/Personnages/base.png");
     SDL_Texture* perso_texture = SDL_CreateTextureFromSurface(renderer, tmp);
@@ -220,6 +220,7 @@ int main(int argc, char *argv[]){
     SDL_Surface* tmp4 = IMG_Load("static/Personnages/thomas.png");
     SDL_Texture* perso_texture_thomas = SDL_CreateTextureFromSurface(renderer, tmp4);
     SDL_FreeSurface(tmp4);
+
 
     perso_texture = perso_texture_mathieu; //on met le perso de base sur mathieu
 
@@ -316,6 +317,14 @@ int main(int argc, char *argv[]){
     int idfiche = 0;
 
 
+    SDL_Surface* game_over = IMG_Load("static/PP2I_logo.png");
+    SDL_Texture* tex_game_over = SDL_CreateTextureFromSurface(renderer, game_over);
+    SDL_FreeSurface(game_over);
+
+    SDL_Surface* win_screen = IMG_Load("static/PP2I_logo.png");
+    SDL_Texture* tex_win_screen = SDL_CreateTextureFromSurface(renderer, win_screen);
+    SDL_FreeSurface(win_screen);
+
     while (running) {  //boucle d'evenement
         while (SDL_PollEvent(&event) != 0) {  //recupere les evenements
             idfiche = 0;
@@ -372,7 +381,6 @@ int main(int argc, char *argv[]){
                     case SDL_MOUSEBUTTONDOWN: //deplacement de la souris 
                         if ( affiche == 0 && 0 == boutton(event.motion.x,event.motion.y,button_quit_dst.x,button_quit_dst.y,button_quit_dst.x+button_quit_dst.w,button_quit_dst.y+button_quit_dst.h)){
                             running = 0;
-                            goto Quit;
                         }
                         if ( affiche == 0 && 0 == boutton(event.motion.x,event.motion.y,button_play_dst.x,button_play_dst.y,button_play_dst.x+button_play_dst.w,button_play_dst.y+button_play_dst.h)){
                         affiche = 1;  
@@ -1047,6 +1055,9 @@ int main(int argc, char *argv[]){
             affiche = 0;
             mort = 1;
             nb_mort = nb_mort - 1;
+            SDL_RenderCopy(renderer,tex_win_screen,NULL,NULL);
+            SDL_RenderPresent(renderer);
+            SDL_Delay(2000);
             } 
 
 
@@ -1068,6 +1079,9 @@ int main(int argc, char *argv[]){
                 piece1 = 1;
                 piece2 = 1;
                 piece3 = 1;
+                SDL_RenderCopy(renderer,tex_game_over,NULL,NULL);
+                SDL_RenderPresent(renderer);
+                SDL_Delay(2000);
             }
 
 
@@ -1677,12 +1691,16 @@ int main(int argc, char *argv[]){
 
             if(dst_perso.y > 710){ // Perso tombe dans le vide, car sa hauteur est trop basse. ATTENTION : ça doit obligatoirement être placé après le bloc if qui gère la chute
                 mort = 1;
+                
             }  
 
             if (xpos_map >= 10330){
             affiche = 0;
             mort = 1;
             nb_mort = nb_mort - 1;
+            SDL_RenderCopy(renderer,tex_win_screen,NULL,NULL);
+            SDL_RenderPresent(renderer);
+            SDL_Delay(2000);
             } 
 
 
@@ -1704,6 +1722,9 @@ int main(int argc, char *argv[]){
                 piece1 = 1;
                 piece2 = 1;
                 piece3 = 1;
+                SDL_RenderCopy(renderer,tex_game_over,NULL,NULL);
+                SDL_RenderPresent(renderer);
+                SDL_Delay(2000);
             }
 
 

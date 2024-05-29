@@ -32,12 +32,13 @@
         \paragraph{}{
             Le fichier fonction\_annexe.c contient les fonctions pour initialiser la fenêtre, le renderer, les boutons pour le menu et les collisions pour les mobs.
             Les fonctions init\_SDL et init\_window\_renderer sont des fonctions qui vérifient si la SDL est bien initialisée et définie et qui renvoient une erreur dans le terminal en cas de problème.\\
-            La fonction bouton prend en argument les coordonnées de l'endroit où l'on est sur la fenêtre et renvoie true si c'est dans le rectangle qui nous intéresse, ce dernier représentant un bouton cliquable dans le menu.\\
-        
-        
+            La fonction bouton prend en argument les coordonnées de l'endroit où l'on est sur la fenêtre et renvoie true si c'est dans le rectangle qui nous intéresse, ce dernier représentant un bouton cliquable dans le menu.
+            \\
             La fonction load\_texture permet de renvoyer une Texture créée à partir d'un fichier et renvoie les éventuelles erreurs.
-            La fonction collision prend en arguments deux SDL_rect en argument et détermine s'il y a une collision entre ces deux rectangles. Cette fonction a été créée pour permettre la collision des hitboxs, qui de par leur taille empêchaient la proximité avec le personnage,
+            \\
+            La fonction collision prend en arguments deux SDL\_rect en argument et détermine s'il y a une collision entre ces deux rectangles. Cette fonction a été créée pour permettre la collision des hitboxs, qui de par leur taille empêchaient la proximité avec le personnage,
             elle est également utilisée pour les pics et les mobs.
+
         }
 
         \subsection{compteur\_piece.c}
