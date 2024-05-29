@@ -1056,7 +1056,6 @@ int main(int argc, char *argv[]){
 
             if (mort ==1){
                 affiche=0;
-                xpos_map = 200;
                 dst_perso.x = 615;
                 dst_perso.y = 600; //ça va permettre aussi de mettre collision_sol à true
                 mort = 0;
@@ -1072,9 +1071,13 @@ int main(int argc, char *argv[]){
                 piece1 = 1;
                 piece2 = 1;
                 piece3 = 1;
+                if (xpos_map<10300){
                 SDL_RenderCopy(renderer,tex_game_over,NULL,NULL);
                 SDL_RenderPresent(renderer);
                 SDL_Delay(700);
+                }
+                xpos_map = 200;
+
             }
 
 
@@ -1703,7 +1706,6 @@ int main(int argc, char *argv[]){
 
             if (mort ==1){
                 affiche=0;
-                xpos_map = 200;
                 dst_perso.x = 615;
                 dst_perso.y = 600; //ça va permettre aussi de mettre collision_sol à true
                 mort = 0;
@@ -1719,9 +1721,13 @@ int main(int argc, char *argv[]){
                 piece1 = 1;
                 piece2 = 1;
                 piece3 = 1;
+                if (xpos_map<10300){
                 SDL_RenderCopy(renderer,tex_game_over,NULL,NULL);
                 SDL_RenderPresent(renderer);
                 SDL_Delay(700);
+                }
+                xpos_map = 200;
+
             }
 
 
