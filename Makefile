@@ -1,7 +1,7 @@
 TARGET = execute
 CC=gcc
 LDFLAGS=-lSDL2 -lSDL2_image -lSDL2_mixer
-CFLAGS= -std=gnu11 -Wall -pedantic -O3 -g -fsanitize=address
+CFLAGS= -std=gnu11 -Wall -pedantic -O3 -g 
 SRCS = main.c fonction_annexe.c fonctions_deplacements.c compteur_piece.c
 SRCS_TEST = test.c fonction_annexe.c fonctions_deplacements.c compteur_piece.c
 OBJS = $(SRCS:.c=.o)
