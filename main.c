@@ -310,11 +310,11 @@ int main(int argc, char *argv[]){
     int idfiche = 0;
 
 
-    SDL_Surface* game_over = IMG_Load("static/PP2I_logo.png");
+    SDL_Surface* game_over = IMG_Load("static/game_over.png");
     SDL_Texture* tex_game_over = SDL_CreateTextureFromSurface(renderer, game_over);
     SDL_FreeSurface(game_over);
 
-    SDL_Surface* win_screen = IMG_Load("static/PP2I_logo.png");
+    SDL_Surface* win_screen = IMG_Load("static/level_finished.png");
     SDL_Texture* tex_win_screen = SDL_CreateTextureFromSurface(renderer, win_screen);
     SDL_FreeSurface(win_screen);
 
