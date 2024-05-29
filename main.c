@@ -199,7 +199,7 @@ int main(int argc, char *argv[]){
     SDL_FreeSurface(map_coloriee_bar);
 
 
-    int xpos_map = 10300;
+    int xpos_map = 200;
 
     SDL_Surface* tmp = IMG_Load("static/Personnages/base.png");
     SDL_Texture* perso_texture = SDL_CreateTextureFromSurface(renderer, tmp);
@@ -1081,7 +1081,7 @@ int main(int argc, char *argv[]){
                 piece3 = 1;
                 SDL_RenderCopy(renderer,tex_game_over,NULL,NULL);
                 SDL_RenderPresent(renderer);
-                SDL_Delay(2000);
+                SDL_Delay(1000);
             }
 
 
@@ -1724,7 +1724,7 @@ int main(int argc, char *argv[]){
                 piece3 = 1;
                 SDL_RenderCopy(renderer,tex_game_over,NULL,NULL);
                 SDL_RenderPresent(renderer);
-                SDL_Delay(2000);
+                SDL_Delay(1000);
             }
 
 
