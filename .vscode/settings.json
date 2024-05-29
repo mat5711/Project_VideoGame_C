@@ -1,5 +1,6 @@
 {
     "files.associations": {
-        "random": "c"
+        "random": "c",
+        "fonctions_deplacements.h": "c"
     }
 }
